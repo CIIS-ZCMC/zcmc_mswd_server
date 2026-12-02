@@ -93,6 +93,11 @@ return [
         // IAM role name => local role name. Names not listed are used as they
         // arrive; names that match no local role are dropped, never created.
         'role_map' => [],
+        // Comma-separated system prefixes stripped from IAM permission strings
+        // (e.g. `uis:patients.view` -> `patients.view`).
+        'permission_prefix' => env('IAM_PERMISSION_PREFIX', 'uis:,mswd:'),
+        // IAM permission (after prefix strip & `:` -> `.`) => local permission.
+        'permission_map' => [],
     ],
 
     /*

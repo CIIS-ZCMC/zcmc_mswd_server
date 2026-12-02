@@ -5,10 +5,12 @@ namespace App\Services;
 use App\Exceptions\IamSignInException;
 use App\Models\User;
 use App\Support\ExternalRoleMatcher;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Spatie\Permission\Models\Permission;
 
 /**
  * Sign-in through ZCMC IAM (OAuth2 authorization code + PKCE). The code
@@ -217,9 +219,11 @@ class IamAuthService
 
         $user->save();
 
-        // Every sign-in, and unconditionally, so a role withdrawn in IAM does
-        // not linger here.
+        // Every sign-in, and unconditionally, so a role or permission withdrawn
+        // in IAM does not linger here.
         $user->syncRoles($this->rolesFrom($claims['roles'] ?? []));
+        $user->syncPermissions($this->permissionsFrom($claims['permissions'] ?? []));
+        $user->unsetRelation('permissions');
         $user->syncRoleCache();
 
         return $user;
@@ -236,7 +240,58 @@ class IamAuthService
         /** @var array<string, string> $map */
         $map = config('services.iam.role_map', []);
 
-        return ExternalRoleMatcher::match($iamRoles, $map);
+        return ExternalRoleMatcher::match($iamRoles, $map, allowSuperAdmin: true);
+    }
+
+    /**
+     * Translate IAM permission strings (e.g. `uis:patients.view`) into local
+     * permission names. Strips any configured prefix, normalizes `:` to `.`,
+     * applies `services.iam.permission_map`, and drops unknown permissions.
+     *
+     * @param  array<int, string>  $iamPermissions
+     * @return array<int, string>
+     */
+    private function permissionsFrom(array $iamPermissions): array
+    {
+        $prefixes = array_values(array_filter(array_map(
+            static fn (string $prefix): string => trim($prefix),
+            explode(',', (string) config('services.iam.permission_prefix', 'uis:,mswd:')),
+        ), static fn (string $prefix): bool => $prefix !== ''));
+
+        /** @var array<string, string> $map */
+        $map = config('services.iam.permission_map', []);
+
+        $normalized = [];
+
+        foreach ($iamPermissions as $permission) {
+            if (! is_string($permission) && ! is_numeric($permission)) {
+                continue;
+            }
+
+            $stripped = (string) $permission;
+
+            foreach ($prefixes as $prefix) {
+                if (str_starts_with($stripped, $prefix)) {
+                    $stripped = substr($stripped, strlen($prefix));
+                    break;
+                }
+            }
+
+            $dotted = str_replace(':', '.', $stripped);
+            $normalized[] = $map[$dotted] ?? $dotted;
+        }
+
+        if ($normalized === []) {
+            return [];
+        }
+
+        $known = Permission::query()
+            ->where('guard_name', RolesAndPermissionsSeeder::GUARD)
+            ->pluck('name')
+            ->map(static fn ($name): string => (string) $name)
+            ->all();
+
+        return array_values(array_unique(array_intersect($normalized, $known)));
     }
 
     /**

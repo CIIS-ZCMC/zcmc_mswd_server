@@ -107,14 +107,15 @@ it('replaces the roles on every sign-in and drops unknown ones', function () {
     expect($user->fresh()->getRoleNames()->all())->toBe(['Case Manager']);
 });
 
-it('never lets IAM grant the super admin role', function () {
-    fakeIam(['roles' => [RolesAndPermissionsSeeder::SUPER_ADMIN, 'Processor']]);
+it('lets IAM grant the super admin role directly including hyphenated super-admin', function () {
+    fakeIam(['roles' => ['super-admin', 'Processor']]);
     $state = startIamSignIn($this);
     $this->get('/callback?code=abc&state='.$state);
 
     $user = User::where('iam_sub', 'sub-1')->firstOrFail();
 
-    expect($user->getRoleNames()->all())->toBe(['Processor']);
+    expect($user->getRoleNames()->all())->toBe([RolesAndPermissionsSeeder::SUPER_ADMIN, 'Processor'])
+        ->and($user->hasRoleCode('super_admin'))->toBeTrue();
 });
 
 it('applies the configured role map', function () {
@@ -249,8 +250,8 @@ it('only ends the local session when configured not to end the IAM one', functio
     $this->assertGuest();
 });
 
-it('matches an IAM role by its system code', function () {
-    fakeIam(['roles' => ['case_manager', 'super_admin', 'made_up']]);
+it('matches an IAM role by its system code including hyphenated codes', function () {
+    fakeIam(['roles' => ['case_manager', 'case-manager', 'made_up']]);
     $state = startIamSignIn($this);
     $this->get('/callback?code=abc&state='.$state);
 
@@ -265,4 +266,38 @@ it('lets IAM grant the client admin role', function () {
 
     expect(User::where('iam_sub', 'sub-1')->firstOrFail()->getRoleNames()->all())
         ->toBe(['Admin']);
+});
+
+it('syncs direct IAM permissions in system:permission format and drops unknown ones', function () {
+    fakeIam([
+        'roles' => [],
+        'permissions' => [
+            'uis:patients.view',
+            'mswd:cases.view',
+            'uis:patients:update',
+            'uis:invented.permission',
+        ],
+    ]);
+    $state = startIamSignIn($this);
+    $this->get('/callback?code=abc&state='.$state);
+
+    $user = User::where('iam_sub', 'sub-1')->firstOrFail();
+
+    expect($user->getDirectPermissions()->pluck('name')->sort()->values()->all())
+        ->toBe(['cases.view', 'patients.update', 'patients.view'])
+        ->and($user->can('patients.view'))->toBeTrue()
+        ->and($user->can('cases.view'))->toBeTrue()
+        ->and($user->can('patients.update'))->toBeTrue();
+});
+
+it('replaces direct IAM permissions on every sign-in', function () {
+    $user = User::factory()->create(['iam_sub' => 'sub-1', 'is_active' => true]);
+    $user->givePermissionTo(['cases.view', 'patients.update']);
+
+    fakeIam(['roles' => [], 'permissions' => ['uis:patients.view']]);
+    $state = startIamSignIn($this);
+    $this->get('/callback?code=abc&state='.$state);
+
+    expect($user->fresh()->getDirectPermissions()->pluck('name')->all())
+        ->toBe(['patients.view']);
 });

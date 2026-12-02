@@ -7,11 +7,10 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 
 /**
  * Turns role values sent by an outside sign-in (IAM, UMIS) into local role
- * names. A value matches a local role by its system code (`case_manager`)
- * first, then by name; the role map can rename a value before matching.
- * Values with no local role are dropped rather than created, and an outside
- * sign-in can never grant the super admin role: that one is held only by
- * local password accounts.
+ * names. A value matches a local role by its system code (`case_manager`,
+ * or hyphenated `case-manager` / `super-admin`) first, then by name; the
+ * role map can rename a value before matching. Values with no local role are
+ * dropped rather than created.
  */
 class ExternalRoleMatcher
 {
@@ -20,18 +19,25 @@ class ExternalRoleMatcher
      * @param  array<string, string>  $roleMap  outside value => local code or name
      * @return array<int, string> local role names
      */
-    public static function match(array $values, array $roleMap = []): array
+    public static function match(array $values, array $roleMap = [], bool $allowSuperAdmin = false): array
     {
-        $local = Role::query()
-            ->where('guard_name', RolesAndPermissionsSeeder::GUARD)
-            ->where('code', '!=', RolesAndPermissionsSeeder::SUPER_ADMIN_CODE)
-            ->get(['name', 'code']);
+        $query = Role::query()->where('guard_name', RolesAndPermissionsSeeder::GUARD);
+
+        if (! $allowSuperAdmin) {
+            $query->where('code', '!=', RolesAndPermissionsSeeder::SUPER_ADMIN_CODE);
+        }
+
+        $local = $query->get(['name', 'code']);
 
         $names = [];
 
         foreach ($values as $value) {
             $value = $roleMap[$value] ?? $value;
-            $match = $local->firstWhere('code', $value) ?? $local->firstWhere('name', $value);
+            $normalizedCode = str_replace('-', '_', strtolower($value));
+
+            $match = $local->firstWhere('code', $value)
+                ?? $local->firstWhere('code', $normalizedCode)
+                ?? $local->firstWhere('name', $value);
 
             if ($match !== null) {
                 $names[] = $match->name;
