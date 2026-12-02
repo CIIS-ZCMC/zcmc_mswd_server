@@ -44,6 +44,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl supervisor
 # Install PHP extensions
 RUN install-php-extensions \
     pdo_mysql \
+    pdo_sqlsrv \
+    sqlsrv \
     gd \
     zip \
     pcntl \
