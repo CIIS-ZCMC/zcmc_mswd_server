@@ -162,7 +162,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Patients (per-action permissions declared on the controller)
-    Route::apiResource('patients', PatientController::class);
+    Route::apiResource('patients', PatientController::class)->names('api.patients');
     Route::post('patients/{id}/restore', RestorePatientController::class)->middleware('permission:patients.delete');
 
     // Import a hospital (HIS) patient into the local patients table (create/refresh by hospital_id).
@@ -271,7 +271,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('my-follow-ups', MyFollowUpsController::class)->middleware('permission:cases.view');
 
     // Case management (per-action permissions declared on the controller)
-    Route::apiResource('cases', CaseModelController::class);
+    Route::apiResource('cases', CaseModelController::class)->names('api.cases');
     Route::post('cases/{id}/restore', RestoreCaseController::class)->middleware('permission:cases.delete');
 
     // Hospital (HIS) encounters attached to a case (per-action permissions on the controller).
