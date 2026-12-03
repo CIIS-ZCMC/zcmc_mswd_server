@@ -12,10 +12,15 @@ test('guests are redirected to the login page', function () {
     $response->assertRedirect('/login');
 });
 
-test('under IAM the login page sends guests straight to ZCMC IAM', function () {
+test('under IAM the login page renders for guests with IAM enabled', function () {
     config(['services.auth_provider' => 'iam']);
 
-    $this->get('/login')->assertRedirect(route('iam.redirect'));
+    $this->get('/login')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Auth/Login')
+            ->where('auth.provider', 'iam')
+        );
 });
 
 test('under IAM the login page renders for a failed sign-in', function () {

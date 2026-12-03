@@ -19,23 +19,23 @@ class LoginController extends Controller
      */
     public function __invoke(LoginRequest $request): JsonResponse
     {
-        /** @var User|null $user */
-        $user = User::where('employee_number', $request->validated('employee_number'))->first();
+        $user = $request->resolveUser();
+        $field = $request->credentialField();
 
         if (
             ! $user
             || ! $user->canSignInWithPassword()
             || ! Hash::check($request->validated('password'), (string) $user->password)
         ) {
-            // Same message for unknown employee number and wrong password (no user enumeration).
+            // Same message for unknown identifier and wrong password (no user enumeration).
             throw ValidationException::withMessages([
-                'employee_number' => 'These credentials do not match our records.',
+                $field => 'These credentials do not match our records.',
             ]);
         }
 
         if (! $user->is_active) {
             throw ValidationException::withMessages([
-                'employee_number' => 'This account is inactive. Please contact your administrator.',
+                $field => 'This account is inactive. Please contact your administrator.',
             ]);
         }
 

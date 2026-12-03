@@ -203,13 +203,10 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             title="MSWD · UIS Dashboard"
           >
             <img
-              alt="UIS"
-              className="absolute inset-0 block size-full max-w-none"
-              src="/images/dashboard/uis-logo-bg.svg"
+              alt="ZCMC Logo"
+              className="block size-full object-contain"
+              src="/zcmc-logo.png"
             />
-            <div className="absolute inset-0 flex items-center justify-center text-[14px] font-semibold text-white">
-              UIS
-            </div>
           </div>
         </div>
       ) : (
@@ -220,13 +217,10 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             title="MSWD · UIS Dashboard"
           >
             <img
-              alt="UIS"
-              className="absolute inset-0 block size-full max-w-none"
-              src="/images/dashboard/uis-logo-bg.svg"
+              alt="ZCMC Logo"
+              className="block size-full object-contain"
+              src="/zcmc-logo.png"
             />
-            <div className="absolute inset-0 flex items-center justify-center text-[14px] font-semibold text-white">
-              UIS
-            </div>
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col items-start">

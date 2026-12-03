@@ -64,6 +64,53 @@ it('sends the browser to IAM with PKCE and state', function () {
     startIamSignIn($this);
 });
 
+it('renders the split login page under iam without redirecting away', function () {
+    $this->get('/login')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Auth/Login')
+            ->where('auth.provider', 'iam')
+        );
+});
+
+it('signs in with email or employee id and password through IAM password grant', function () {
+    fakeIam(['roles' => ['super-admin']]);
+
+    $this->postJson('/login', [
+        'login' => 'ana@zcmc.test',
+        'password' => 'iam-secret',
+    ])
+        ->assertSuccessful()
+        ->assertJsonPath('data.email', 'ana@zcmc.test');
+
+    $user = User::where('iam_sub', 'sub-1')->firstOrFail();
+    $this->assertAuthenticatedAs($user);
+    expect($user->hasRoleCode('super_admin'))->toBeTrue();
+
+    Http::assertSent(fn ($request) => $request->url() === 'https://iam.test/oauth/token'
+        && $request['grant_type'] === 'password'
+        && $request['username'] === 'ana@zcmc.test'
+        && $request['password'] === 'iam-secret');
+});
+
+it('returns a validation error on login when IAM rejects password grant credentials', function () {
+    Http::fake([
+        'iam.test/oauth/token' => Http::response([
+            'error' => 'invalid_grant',
+            'error_description' => 'The user credentials were incorrect.',
+        ], 400),
+    ]);
+
+    $this->postJson('/login', [
+        'login' => 'ana@zcmc.test',
+        'password' => 'wrong-pass',
+    ])
+        ->assertStatus(422)
+        ->assertJsonValidationErrorFor('login');
+
+    $this->assertGuest();
+});
+
 it('signs in, creates the user keyed on the IAM subject and syncs mapped roles', function () {
     fakeIam();
     $state = startIamSignIn($this);

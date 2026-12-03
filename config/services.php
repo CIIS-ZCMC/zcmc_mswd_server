@@ -76,29 +76,8 @@ return [
     ],
 
     /*
-    | ZCMC IAM — the single sign-on every staff member uses to get in. The client
-    | secret stays on the server; the browser only ever holds the PKCE verifier.
+    | ZCMC IAM configuration lives in `config/iam.php`.
     */
-    'iam' => [
-        'base_url' => env('IAM_BASE_URL', 'https://iam.zcmc.online'),
-        'client_id' => env('IAM_CLIENT_ID'),
-        'client_secret' => env('IAM_CLIENT_SECRET'),
-        'redirect_uri' => env('IAM_REDIRECT_URI'),
-        // Oldest IAM sign-in (seconds) accepted without asking for the password
-        // again. Null leaves it to IAM. Keep it short on shared ward terminals.
-        'max_age' => env('IAM_MAX_AGE'),
-        // Signing out here also ends the IAM session, so a shared terminal
-        // cannot be walked up to and signed straight back in.
-        'end_iam_session_on_logout' => env('IAM_END_SESSION_ON_LOGOUT', true),
-        // IAM role name => local role name. Names not listed are used as they
-        // arrive; names that match no local role are dropped, never created.
-        'role_map' => [],
-        // Comma-separated system prefixes stripped from IAM permission strings
-        // (e.g. `uis:patients.view` -> `patients.view`).
-        'permission_prefix' => env('IAM_PERMISSION_PREFIX', 'uis:,mswd:'),
-        // IAM permission (after prefix strip & `:` -> `.`) => local permission.
-        'permission_map' => [],
-    ],
 
     /*
     | PSGC Cloud — the Philippine Standard Geographic Code API that

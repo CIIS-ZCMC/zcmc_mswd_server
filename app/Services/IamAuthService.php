@@ -10,6 +10,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Models\Permission;
 
 /**
@@ -39,20 +40,20 @@ class IamAuthService
             'iam_oauth_state' => $state,
         ]);
 
-        $maxAge = config('services.iam.max_age');
+        $maxAge = $this->iamConfig('max_age');
 
         $query = http_build_query([
-            'client_id' => config('services.iam.client_id'),
-            'redirect_uri' => config('services.iam.redirect_uri'),
+            'client_id' => $this->iamConfig('client_id'),
+            'redirect_uri' => $this->iamConfig('redirect_uri'),
             'response_type' => 'code',
-            'scope' => 'openid profile email',
+            'scope' => $this->iamConfig('scopes', 'openid profile email'),
             'state' => $state,
             'code_challenge' => $challenge,
             'code_challenge_method' => 'S256',
             ...($maxAge === null || $maxAge === '' ? [] : ['max_age' => (int) $maxAge]),
         ]);
 
-        return $this->baseUrl().'/oauth/authorize?'.$query;
+        return $this->endpointUrl('authorize').'?'.$query;
     }
 
     /**
@@ -78,11 +79,11 @@ class IamAuthService
         }
 
         try {
-            $tokenResponse = Http::asForm()->post($this->baseUrl().'/oauth/token', [
+            $tokenResponse = Http::asForm()->timeout(10)->post($this->endpointUrl('token'), [
                 'grant_type' => 'authorization_code',
-                'client_id' => config('services.iam.client_id'),
-                'client_secret' => config('services.iam.client_secret'),
-                'redirect_uri' => config('services.iam.redirect_uri'),
+                'client_id' => $this->iamConfig('client_id'),
+                'client_secret' => $this->iamConfig('client_secret'),
+                'redirect_uri' => $this->iamConfig('redirect_uri'),
                 'code_verifier' => $verifier,
                 'code' => $request->query('code'),
             ]);
@@ -97,12 +98,83 @@ class IamAuthService
 
             $tokens = $tokenResponse->json();
 
-            $userResponse = Http::withToken($tokens['access_token'])
-                ->acceptJson()
-                ->get($this->baseUrl().'/api/v1/userinfo');
+            return $this->completeSignIn($request, $tokens);
         } catch (ConnectionException) {
             throw new IamSignInException('IAM is unreachable right now. Please try again shortly.');
         }
+    }
+
+    /**
+     * Authenticate directly with IAM using email or employee ID + password
+     * (OAuth2 password grant).
+     *
+     * @throws IamSignInException
+     */
+    public function signInWithPassword(
+        Request $request,
+        string $identifier,
+        string $password,
+        bool $remember = false,
+    ): User {
+        if (! $this->iamConfig('password_login_enabled', true)) {
+            throw new IamSignInException('Password sign-in is disabled. Please use Sign in with IAM.');
+        }
+
+        try {
+            $tokenResponse = Http::asForm()->acceptJson()->timeout(10)->post($this->endpointUrl('token'), [
+                'grant_type' => 'password',
+                'client_id' => $this->iamConfig('client_id'),
+                'client_secret' => $this->iamConfig('client_secret'),
+                'username' => $identifier,
+                'password' => $password,
+                'scope' => $this->iamConfig('scopes', 'openid profile email'),
+            ]);
+
+            if ($tokenResponse->failed()) {
+                $error = $tokenResponse->json('error');
+                $description = $tokenResponse->json('error_description');
+
+                Log::warning('IAM password grant failed', [
+                    'status' => $tokenResponse->status(),
+                    'error' => $error,
+                    'error_description' => $description,
+                ]);
+
+                if ($error === 'invalid_grant') {
+                    $message = is_string($description)
+                        && $description !== ''
+                        && $description !== 'The user credentials were incorrect.'
+                        ? $description
+                        : 'These credentials do not match our records.';
+
+                    throw new IamSignInException($message);
+                }
+
+                report(new IamSignInException('IAM refused the password sign-in: '.($error ?? 'unknown error')));
+
+                throw new IamSignInException('IAM could not complete the sign-in. Contact your administrator.');
+            }
+
+            return $this->completeSignIn($request, $tokenResponse->json(), $remember);
+        } catch (ConnectionException) {
+            throw new IamSignInException('IAM is unreachable right now. Please try again shortly.');
+        }
+    }
+
+    /**
+     * Fetch userinfo with the IAM access token, provision/sync the local user,
+     * and start the web session.
+     *
+     * @param  array<string, mixed>  $tokens
+     *
+     * @throws IamSignInException
+     */
+    private function completeSignIn(Request $request, array $tokens, bool $remember = false): User
+    {
+        $userResponse = Http::withToken($tokens['access_token'])
+            ->acceptJson()
+            ->timeout(10)
+            ->get($this->endpointUrl('userinfo'));
 
         if ($userResponse->failed()) {
             throw new IamSignInException('IAM would not say who signed in. Please try again.');
@@ -114,7 +186,7 @@ class IamAuthService
             throw new IamSignInException('This account is inactive. Please contact your administrator.');
         }
 
-        Auth::login($user);
+        Auth::login($user, $remember);
         $request->session()->regenerate();
 
         $this->storeTokens($request, $tokens);
@@ -146,11 +218,11 @@ class IamAuthService
         }
 
         try {
-            $response = Http::asForm()->post($this->baseUrl().'/oauth/token', [
+            $response = Http::asForm()->timeout(10)->post($this->endpointUrl('token'), [
                 'grant_type' => 'refresh_token',
                 'refresh_token' => $refreshToken,
-                'client_id' => config('services.iam.client_id'),
-                'client_secret' => config('services.iam.client_secret'),
+                'client_id' => $this->iamConfig('client_id'),
+                'client_secret' => $this->iamConfig('client_secret'),
             ]);
         } catch (ConnectionException) {
             // IAM being down is not proof the person was revoked; let the
@@ -180,12 +252,12 @@ class IamAuthService
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        if (! $cameFromIam || ! config('services.iam.end_iam_session_on_logout')) {
+        if (! $cameFromIam || ! $this->iamConfig('end_iam_session_on_logout', true)) {
             return null;
         }
 
-        return $this->baseUrl().'/oauth/logout?'.http_build_query([
-            'client_id' => config('services.iam.client_id'),
+        return $this->endpointUrl('logout').'?'.http_build_query([
+            'client_id' => $this->iamConfig('client_id'),
             'post_logout_redirect_uri' => url('/login'),
         ]);
     }
@@ -238,7 +310,7 @@ class IamAuthService
     private function rolesFrom(array $iamRoles): array
     {
         /** @var array<string, string> $map */
-        $map = config('services.iam.role_map', []);
+        $map = $this->iamConfig('role_map', []);
 
         return ExternalRoleMatcher::match($iamRoles, $map, allowSuperAdmin: true);
     }
@@ -246,7 +318,7 @@ class IamAuthService
     /**
      * Translate IAM permission strings (e.g. `uis:patients.view`) into local
      * permission names. Strips any configured prefix, normalizes `:` to `.`,
-     * applies `services.iam.permission_map`, and drops unknown permissions.
+     * applies `iam.permission_map`, and drops unknown permissions.
      *
      * @param  array<int, string>  $iamPermissions
      * @return array<int, string>
@@ -255,11 +327,11 @@ class IamAuthService
     {
         $prefixes = array_values(array_filter(array_map(
             static fn (string $prefix): string => trim($prefix),
-            explode(',', (string) config('services.iam.permission_prefix', 'uis:,mswd:')),
+            explode(',', (string) $this->iamConfig('permission_prefix', 'uis:,mswd:')),
         ), static fn (string $prefix): bool => $prefix !== ''));
 
         /** @var array<string, string> $map */
-        $map = config('services.iam.permission_map', []);
+        $map = $this->iamConfig('permission_map', []);
 
         $normalized = [];
 
@@ -318,6 +390,24 @@ class IamAuthService
 
     private function baseUrl(): string
     {
-        return rtrim((string) config('services.iam.base_url'), '/');
+        return rtrim((string) $this->iamConfig('base_url'), '/');
+    }
+
+    private function endpointUrl(string $name): string
+    {
+        $path = (string) config("iam.endpoints.{$name}", '/');
+
+        return $this->baseUrl().'/'.ltrim($path, '/');
+    }
+
+    private function iamConfig(string $key, mixed $default = null): mixed
+    {
+        $override = config("services.iam.{$key}");
+
+        if ($override !== null) {
+            return $override;
+        }
+
+        return config("iam.{$key}", $default);
     }
 }

@@ -40,6 +40,43 @@ it('logs in via web session and authenticates the user', function () {
     $this->assertAuthenticatedAs($user);
 });
 
+it('logs in with email or employee id via the login field', function () {
+    $user = authUser(['email' => 'ADMIN@ZCMC.TEST', 'employee_id' => 987654]);
+
+    $this->postJson('/login', [
+        'login' => 'admin@zcmc.test',
+        'password' => 'secret-pass',
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.email', 'ADMIN@ZCMC.TEST');
+
+    $this->assertAuthenticatedAs($user);
+
+    auth()->logout();
+
+    $this->postJson('/login', [
+        'login' => '987654',
+        'password' => 'secret-pass',
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.employee_id', 987654);
+
+    $this->assertAuthenticatedAs($user);
+});
+
+it('rejects invalid credentials on the login field', function () {
+    authUser(['email' => 'admin@zcmc.test']);
+
+    $this->postJson('/login', [
+        'login' => 'admin@zcmc.test',
+        'password' => 'wrong-pass',
+    ])
+        ->assertStatus(422)
+        ->assertJsonValidationErrorFor('login');
+
+    $this->assertGuest();
+});
+
 it('remembers a web login when asked', function () {
     $user = authUser();
 

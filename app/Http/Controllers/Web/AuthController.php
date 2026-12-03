@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Enums\AuthProvider;
+use App\Exceptions\IamSignInException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\UserResource;
@@ -26,11 +27,10 @@ class AuthController extends Controller
     ) {}
 
     /**
-     * Send visitors straight to where staff sign in: ZCMC IAM, or the ZCMC Portal
-     * under UMIS (when its URL is set). The page itself only renders to report a
-     * failed sign-in (so a refusal cannot loop back) or, at `/login?admin`, for
-     * the local super admin's password form. Under the `local` provider the
-     * password form is the sign-in, so it always renders.
+     * Render the login page. Under UMIS (when its portal URL is set), guests
+     * are still handed off to the ZCMC Portal unless reporting a failed sign-in
+     * or visiting `/login?admin`. Under IAM and `local`, the split login page
+     * renders directly with both the credential form and IAM sign-in option.
      */
     public function showLogin(Request $request): Response|SymfonyResponse
     {
@@ -42,16 +42,10 @@ class AuthController extends Controller
         $authError = session('auth_error');
         $admin = $request->has('admin') || $provider === AuthProvider::Local;
 
-        if ($authError === null && ! $admin) {
+        if ($authError === null && ! $admin && $provider === AuthProvider::Umis) {
             $portal = config('services.umis.portal_url');
 
-            if ($provider === AuthProvider::Iam) {
-                // Another origin after /auth/iam/redirect: Inertia::location
-                // makes an Inertia visit leave for real instead of an XHR dying on CORS.
-                return Inertia::location(route('iam.redirect'));
-            }
-
-            if ($provider === AuthProvider::Umis && is_string($portal) && $portal !== '') {
+            if (is_string($portal) && $portal !== '') {
                 // Another origin: Inertia::location makes an Inertia visit leave
                 // for real instead of an XHR dying on CORS.
                 return Inertia::location($portal);
@@ -65,35 +59,54 @@ class AuthController extends Controller
     }
 
     /**
-     * Authenticate by password: the local super admin, or anyone under the
-     * `local` provider (User::canSignInWithPassword). Under UMIS or IAM any
-     * other account is refused with the same message as a wrong password.
+     * Authenticate by password: the local super admin, anyone under the `local`
+     * provider (User::canSignInWithPassword), or via IAM's OAuth2 password grant
+     * when `AUTH_PROVIDER=iam`.
      */
     public function login(LoginRequest $request): JsonResponse
     {
-        /** @var User|null $user */
-        $user = User::where('employee_number', $request->validated('employee_number'))->first();
+        $user = $request->resolveUser();
+        $field = $request->credentialField();
+        $password = (string) $request->validated('password');
+        $remember = $request->boolean('remember');
 
         if (
-            ! $user
-            || ! $user->canSignInWithPassword()
-            || ! Hash::check($request->validated('password'), (string) $user->password)
+            $user
+            && $user->canSignInWithPassword()
+            && Hash::check($password, (string) $user->password)
         ) {
-            throw ValidationException::withMessages([
-                'employee_number' => 'These credentials do not match our records.',
-            ]);
+            if (! $user->is_active) {
+                throw ValidationException::withMessages([
+                    $field => 'This account is inactive. Please contact your administrator.',
+                ]);
+            }
+
+            Auth::login($user, $remember);
+            $request->session()->regenerate();
+
+            return UserResource::make($user->load('roles'))->response();
         }
 
-        if (! $user->is_active) {
-            throw ValidationException::withMessages([
-                'employee_number' => 'This account is inactive. Please contact your administrator.',
-            ]);
+        if (AuthProvider::current() === AuthProvider::Iam) {
+            try {
+                $iamUser = $this->iam->signInWithPassword(
+                    $request,
+                    $request->identifier(),
+                    $password,
+                    $remember,
+                );
+
+                return UserResource::make($iamUser->load('roles'))->response();
+            } catch (IamSignInException $e) {
+                throw ValidationException::withMessages([
+                    $field => $e->getMessage(),
+                ]);
+            }
         }
 
-        Auth::login($user, $request->boolean('remember'));
-        $request->session()->regenerate();
-
-        return UserResource::make($user->load('roles'))->response();
+        throw ValidationException::withMessages([
+            $field => 'These credentials do not match our records.',
+        ]);
     }
 
     /**

@@ -20,7 +20,9 @@ export interface AuthUser {
 }
 
 export interface LoginPayload {
-  employee_number: number
+  login?: string
+  employee_number?: number
   password: string
+  remember?: boolean
   device_name?: string
 }
