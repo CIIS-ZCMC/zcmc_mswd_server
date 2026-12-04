@@ -75,7 +75,8 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
   const [code, setCode] = useState("")
   const [category, setCategory] = useState("medical")
   const [description, setDescription] = useState("")
-  const [addressPsgc, setAddressPsgc] = useState<PsgcAddressValue>(EMPTY_PSGC_ADDRESS)
+  const [addressPsgc, setAddressPsgc] =
+    useState<PsgcAddressValue>(EMPTY_PSGC_ADDRESS)
   const [sortOrder, setSortOrder] = useState<number>(0)
   const [requiresSpecify, setRequiresSpecify] = useState(false)
   const [isActive, setIsActive] = useState(true)
@@ -184,15 +185,15 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !isSubmitting && onOpenChange(v)}>
-      <DialogContent className="max-w-lg p-6 sm:p-7">
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <DialogHeader className="space-y-1.5 border-b border-border/60 pb-3">
-            <DialogTitle className="text-xl font-bold tracking-tight text-foreground">
+      <DialogContent className="max-w-md p-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <DialogHeader className="space-y-1 border-b border-border/60 pb-2.5">
+            <DialogTitle className="text-base font-bold tracking-tight text-foreground">
               {isEditing
                 ? `Edit ${tabConfig.singularLabel}`
                 : `Add ${tabConfig.singularLabel}`}
             </DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground">
+            <DialogDescription className="text-xs text-muted-foreground">
               {isEditing
                 ? `Update details for this ${tabConfig.singularLabel.toLowerCase()}.`
                 : `Fill in the details below to add a new ${tabConfig.singularLabel.toLowerCase()} to the system.`}
@@ -202,21 +203,21 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
           {generalError && (
             <Alert
               variant="destructive"
-              className="border-destructive/40 bg-destructive/10"
+              className="border-destructive/40 bg-destructive/10 py-2.5"
             >
-              <AlertCircle className="size-5" />
-              <AlertDescription className="text-sm font-medium">
+              <AlertCircle className="size-4" />
+              <AlertDescription className="text-[13px] font-medium">
                 {generalError}
               </AlertDescription>
             </Alert>
           )}
 
-          <div className="space-y-4.5 pt-1">
+          <div className="space-y-3">
             {/* Display Name Field */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label
                 htmlFor="name"
-                className="text-sm font-bold text-foreground"
+                className="text-[13px] font-semibold text-foreground"
               >
                 Display Name <span className="text-destructive">*</span>
               </Label>
@@ -246,7 +247,7 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
                 }}
                 placeholder={`e.g. ${tabConfig.singularLabel}`}
                 required
-                className={`h-12 rounded-lg text-sm font-medium ${serverErrors.name ? "border-destructive" : ""}`}
+                className={`h-9 rounded-lg px-3 text-[13px] font-medium md:text-[13px] ${serverErrors.name ? "border-destructive" : ""}`}
               />
               {serverErrors.name && (
                 <p className="text-xs font-semibold text-destructive">
@@ -257,18 +258,18 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
 
             {/* Code Field */}
             {tabConfig.showCode && (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <Label
                     htmlFor="code"
-                    className="text-sm font-bold text-foreground"
+                    className="text-[13px] font-semibold text-foreground"
                   >
                     System Identifier Code{" "}
                     <span className="text-destructive">*</span>
                   </Label>
                   {isCodeLocked && (
-                    <span className="flex items-center gap-1.5 rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-                      <Lock className="size-3.5" /> Locked (used by assessments)
+                    <span className="flex items-center gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                      <Lock className="size-3" /> Locked (used by assessments)
                     </span>
                   )}
                 </div>
@@ -279,7 +280,7 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
                   placeholder="e.g. financial_assistance"
                   disabled={isCodeLocked}
                   required
-                  className={`h-12 rounded-lg font-mono text-sm ${serverErrors.code ? "border-destructive" : ""}`}
+                  className={`h-9 rounded-lg px-3 font-mono text-[13px] md:text-[13px] ${serverErrors.code ? "border-destructive" : ""}`}
                 />
                 <p className="text-xs text-muted-foreground">
                   Lower-case letters, numbers and underscores only (e.g.{" "}
@@ -295,10 +296,10 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
 
             {/* Category Select (Types of Assistance) */}
             {tabConfig.showCategory && (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label
                   htmlFor="category"
-                  className="text-sm font-bold text-foreground"
+                  className="text-[13px] font-semibold text-foreground"
                 >
                   Assistance Category{" "}
                   <span className="text-destructive">*</span>
@@ -309,7 +310,7 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
                 >
                   <SelectTrigger
                     id="category"
-                    className={`h-12 rounded-lg text-sm font-medium ${serverErrors.category ? "border-destructive" : ""}`}
+                    className={`h-9 rounded-lg px-3 text-[13px] font-medium md:text-[13px] ${serverErrors.category ? "border-destructive" : ""}`}
                   >
                     <SelectValue placeholder="Select Category">
                       {(value: string | null) =>
@@ -324,7 +325,7 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
                       <SelectItem
                         key={cat.value}
                         value={cat.value}
-                        className="py-2 text-sm"
+                        className="py-1.5 text-[13px]"
                       >
                         {cat.label}
                       </SelectItem>
@@ -341,10 +342,10 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
 
             {/* Description Field (Types of Assistance) */}
             {tabConfig.showCategory && (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label
                   htmlFor="description"
-                  className="text-sm font-bold text-foreground"
+                  className="text-[13px] font-semibold text-foreground"
                 >
                   Description (Optional)
                 </Label>
@@ -354,7 +355,7 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="e.g. Covers prescription medications and oral drugs"
                   rows={2}
-                  className={`rounded-lg text-sm font-medium ${serverErrors.description ? "border-destructive" : ""}`}
+                  className={`min-h-16 rounded-lg px-3 py-2 text-[13px] font-medium md:text-[13px] ${serverErrors.description ? "border-destructive" : ""}`}
                 />
                 {serverErrors.description && (
                   <p className="text-xs font-semibold text-destructive">
@@ -366,16 +367,20 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
 
             {/* Address Field (Guarantor) */}
             {tabConfig.showAddress && (
-              <div className="space-y-2">
-                <Label className="text-sm font-bold text-foreground">
+              <div className="space-y-1.5">
+                <Label className="text-[13px] font-semibold text-foreground">
                   Office Address / Location (Optional)
                 </Label>
                 <PsgcAddressFields
                   value={addressPsgc}
                   onChange={setAddressPsgc}
-                  legacyText={legacyAddressText(editingItem?.address, editingItem?.addressPsgc)}
+                  legacyText={legacyAddressText(
+                    editingItem?.address,
+                    editingItem?.addressPsgc
+                  )}
                   lineLabel="Building, street, office"
                   linePlaceholder="e.g. Regional Office IX, Pettit Barracks"
+                  controlSize="md"
                   errors={{
                     line: serverErrors.address_line?.[0],
                     city: serverErrors.address_city_code?.[0],
@@ -388,10 +393,10 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
 
             {/* Sort Order */}
             {tabConfig.showSortOrder && (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label
                   htmlFor="sort_order"
-                  className="text-sm font-bold text-foreground"
+                  className="text-[13px] font-semibold text-foreground"
                 >
                   Display Order
                 </Label>
@@ -403,7 +408,7 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
                     setSortOrder(parseInt(e.target.value, 10) || 0)
                   }
                   placeholder="0"
-                  className={`h-12 rounded-lg text-sm font-medium ${serverErrors.sort_order ? "border-destructive" : ""}`}
+                  className={`h-9 rounded-lg px-3 text-[13px] font-medium md:text-[13px] ${serverErrors.sort_order ? "border-destructive" : ""}`}
                 />
                 <p className="text-xs text-muted-foreground">
                   Controls ordering in dropdowns. Lower numbers appear first.
@@ -418,11 +423,11 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
 
             {/* Requires Specify Switch (Fund Sources / Legacy Assistance Sources) */}
             {tabConfig.showRequiresSpecify && (
-              <div className="flex items-center justify-between rounded-xl border border-border/80 bg-muted/20 p-4">
-                <div className="space-y-1">
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-border/80 bg-muted/20 p-3">
+                <div className="space-y-0.5">
                   <Label
                     htmlFor="requires_specify"
-                    className="cursor-pointer text-sm font-bold text-foreground"
+                    className="cursor-pointer text-[13px] font-semibold text-foreground"
                   >
                     Requires Specification (Specify field)
                   </Label>
@@ -435,17 +440,16 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
                   id="requires_specify"
                   checked={requiresSpecify}
                   onCheckedChange={setRequiresSpecify}
-                  className="scale-110"
                 />
               </div>
             )}
 
             {/* Active Status Switch */}
-            <div className="flex items-center justify-between rounded-xl border border-border/80 bg-muted/20 p-4">
-              <div className="space-y-1">
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-border/80 bg-muted/20 p-3">
+              <div className="space-y-0.5">
                 <Label
                   htmlFor="is_active"
-                  className="cursor-pointer text-sm font-bold text-foreground"
+                  className="cursor-pointer text-[13px] font-semibold text-foreground"
                 >
                   Active Status
                 </Label>
@@ -458,30 +462,29 @@ export const LookupItemDialog: React.FC<LookupItemDialogProps> = ({
                 id="is_active"
                 checked={isActive}
                 onCheckedChange={setIsActive}
-                className="scale-110"
               />
             </div>
           </div>
 
-          <DialogFooter className="gap-2.5 border-t border-border/60 pt-4">
+          <DialogFooter className="gap-2 border-t border-border/60 pt-3">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
-              className="h-11 rounded-lg px-5 text-sm font-bold"
+              className="h-9 rounded-lg px-3.5 text-[13px] font-semibold"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-11 rounded-lg px-6 text-sm font-bold shadow-xs"
+              className="h-9 rounded-lg px-4 text-[13px] font-semibold shadow-xs"
             >
               {isSubmitting ? (
-                <Loader2 className="mr-2 size-4.5 animate-spin" />
+                <Loader2 className="mr-1.5 size-3.5 animate-spin" />
               ) : (
-                <Check className="mr-2 size-4.5" />
+                <Check className="mr-1.5 size-3.5" />
               )}
               {isEditing ? "Save Changes" : `Create ${tabConfig.singularLabel}`}
             </Button>

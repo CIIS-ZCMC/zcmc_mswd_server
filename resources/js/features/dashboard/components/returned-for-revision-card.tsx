@@ -46,18 +46,18 @@ export const ReturnedForRevisionCard: React.FC<
   return (
     <div
       data-node-id="144:1699"
-      className="flex w-full flex-col overflow-hidden rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_2px_0px_rgba(12,42,91,0.04),0px_2px_6px_0px_rgba(12,42,91,0.05)]"
+      className="flex w-full flex-col overflow-hidden rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_2px_0px_rgba(12,42,91,0.04),0px_2px_6px_0px_rgba(12,42,91,0.05)] dark:border-border dark:bg-card dark:shadow-none"
     >
       {/* Header */}
       <div className="flex items-center gap-[10px] px-[24px] py-[18px]">
-        <div className="flex size-[34px] shrink-0 items-center justify-center rounded-[17px] bg-[#fdedef] text-[#a51d30]">
+        <div className="flex size-[34px] shrink-0 items-center justify-center rounded-[17px] bg-[#fdedef] text-[#a51d30] dark:bg-rose-950/60 dark:text-rose-300">
           <MessageSquareWarning className="size-[18px]" />
         </div>
-        <h2 className="flex-1 text-[16px] leading-normal font-bold text-[#0c2a5b]">
+        <h2 className="flex-1 text-[16px] leading-normal font-bold text-[#0c2a5b] dark:text-foreground">
           Returned for revision
         </h2>
 
-        <span className="flex h-[24px] items-center rounded-full bg-[#fdedef] px-[10px] text-[12px] leading-normal font-bold text-[#a51d30]">
+        <span className="flex h-[24px] items-center rounded-full bg-[#fdedef] px-[10px] text-[12px] leading-normal font-bold text-[#a51d30] dark:bg-rose-950/60 dark:text-rose-300">
           {displayItems.length}
         </span>
       </div>
@@ -69,32 +69,34 @@ export const ReturnedForRevisionCard: React.FC<
             key={item.id}
             onClick={() => onItemClick?.(item)}
             className={cn(
-              "flex flex-col gap-[8px] border-t border-[#e4e9f2] bg-white px-[24px] pt-[14px] pb-[16px] transition-colors",
+              "flex flex-col gap-[8px] border-t border-[#e4e9f2] bg-white px-[24px] pt-[14px] pb-[16px] transition-colors dark:border-border dark:bg-card",
               onItemClick
-                ? "cursor-pointer hover:bg-[#f4f7fc]"
-                : "hover:bg-[#f4f7fc]/40"
+                ? "cursor-pointer hover:bg-[#f4f7fc] dark:hover:bg-accent/50"
+                : "hover:bg-[#f4f7fc]/40 dark:hover:bg-accent/30"
             )}
           >
             {/* Top Row: Name + Amount */}
             <div className="flex items-center justify-between gap-[12px]">
-              <span className="text-[14px] leading-normal font-semibold text-[#1b2433]">
+              <span className="text-[14px] leading-normal font-semibold text-[#1b2433] dark:text-foreground">
                 {item.patientName}
               </span>
-              <span className="text-[14px] leading-normal font-bold text-[#0c2a5b]">
+              <span className="text-[14px] leading-normal font-bold text-[#0c2a5b] dark:text-foreground">
                 {item.amount}
               </span>
             </div>
 
             {/* Guarantor · Service */}
-            <p className="text-[12px] leading-normal font-normal text-[#5b6678]">
+            <p className="text-[12px] leading-normal font-normal text-[#5b6678] dark:text-muted-foreground">
               {item.guarantorAndService}
             </p>
 
             {/* Pink Reviewer Callout */}
-            <div className="rounded-[12px] bg-[#fdedef] px-[12px] py-[10px]">
-              <p className="text-[13px] leading-[19.5px] font-normal text-[#1b2433]">
+            <div className="rounded-[12px] bg-[#fdedef] px-[12px] py-[10px] dark:bg-rose-950/40">
+              <p className="text-[13px] leading-[19.5px] font-normal text-[#1b2433] dark:text-rose-100">
                 <span>{item.comment} </span>
-                <span className="text-[#5b6678]">— {item.reviewer}</span>
+                <span className="text-[#5b6678] dark:text-rose-300/80">
+                  — {item.reviewer}
+                </span>
               </p>
             </div>
           </div>

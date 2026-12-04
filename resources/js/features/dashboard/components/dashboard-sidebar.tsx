@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { router, usePage } from "@inertiajs/react"
 import { useAuth } from "@/features/auth/hooks/use-auth"
 import { usePermission } from "@/features/auth/hooks/use-permission"
@@ -6,10 +6,7 @@ import { usePendingApprovals } from "@/features/guarantees/hooks/use-approvals"
 import { cn } from "@/lib/utils"
 
 function getInitials(name: string): string {
-  const parts = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
+  const parts = name.trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) return "JD"
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
@@ -131,10 +128,22 @@ interface DashboardSidebarProps {
   defaultCollapsed?: boolean
 }
 
+/**
+ * Tracks the last rendered collapsed state across Inertia page mounts so
+ * the sidebar preserves its open/closed state when navigating between pages.
+ */
+let lastCollapsedState: boolean | null = null
+
 export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   defaultCollapsed = false,
 }) => {
-  const [collapsed, setCollapsed] = useState(defaultCollapsed)
+  const [collapsed, setCollapsed] = useState<boolean>(
+    () => lastCollapsedState ?? defaultCollapsed
+  )
+
+  useEffect(() => {
+    lastCollapsedState = collapsed
+  }, [collapsed])
   const { user, logout, isLoggingOut } = useAuth()
   const pageObj = usePage()
   const pathname = pageObj.url.split("?")[0]
@@ -178,80 +187,88 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     <aside
       data-node-id={collapsed ? "147:705" : "147:644"}
       className={cn(
-        "relative flex h-full shrink-0 flex-col gap-[4px] border-r border-[rgba(12,42,91,0.06)] bg-gradient-to-b from-[#dce8fd] via-[#e4f2fb] via-[55%] to-[#e6f7f7] px-[16px] pt-[24px] pb-[16px] transition-all duration-200 select-none",
+        "relative flex h-full shrink-0 flex-col gap-[4px] overflow-hidden border-r border-[rgba(12,42,91,0.06)] bg-gradient-to-b from-[#dce8fd] via-[#e4f2fb] via-[55%] to-[#e6f7f7] px-[16px] pt-[24px] pb-[16px] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] select-none motion-reduce:transition-none dark:border-sidebar-border dark:bg-sidebar dark:bg-none",
         collapsed ? "w-[76px]" : "w-[248px]"
       )}
     >
       {/* Brand Header */}
-      {collapsed ? (
-        <div className="flex w-full shrink-0 flex-col items-center justify-center gap-[12px] px-[8px] pb-[20px]">
-          <button
-            type="button"
-            onClick={() => setCollapsed(false)}
-            title="Expand sidebar"
-            className="relative size-[24px] shrink-0 cursor-pointer rounded-md hover:bg-black/5"
-          >
-            <img
-              alt="Menu"
-              className="absolute inset-0 block size-full max-w-none"
-              src="/images/dashboard/icon-menu.svg"
-            />
-          </button>
-          <div
-            onClick={() => router.visit("/")}
-            className="relative size-[40px] shrink-0 cursor-pointer overflow-clip"
-            title="MSWD · UIS Dashboard"
-          >
-            <img
-              alt="ZCMC Logo"
-              className="block size-full object-contain"
-              src="/zcmc-logo.png"
-            />
-          </div>
+      <div
+        className={cn(
+          "relative w-full shrink-0 overflow-hidden transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          collapsed ? "h-[96px]" : "h-[60px]"
+        )}
+      >
+        <div
+          onClick={() => router.visit("/")}
+          className={cn(
+            "absolute top-0 left-[8px] size-[40px] cursor-pointer overflow-clip transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            collapsed ? "translate-x-[-6px] translate-y-[36px]" : "translate-x-0 translate-y-0"
+          )}
+          title="MSWD · UIS Dashboard"
+        >
+          <img
+            alt="ZCMC Logo"
+            className="block size-full object-contain"
+            src="/zcmc-logo.png"
+          />
         </div>
-      ) : (
-        <div className="flex w-full shrink-0 items-center gap-[12px] px-[8px] pb-[20px]">
-          <div
-            onClick={() => router.visit("/")}
-            className="relative size-[40px] shrink-0 cursor-pointer overflow-clip"
-            title="MSWD · UIS Dashboard"
-          >
-            <img
-              alt="ZCMC Logo"
-              className="block size-full object-contain"
-              src="/zcmc-logo.png"
-            />
-          </div>
 
-          <div className="flex min-w-0 flex-1 flex-col items-start">
-            <p className="truncate text-[16px] leading-tight font-extrabold tracking-[-0.2px] text-[#0c2a5b]">
-              MSWD · UIS
-            </p>
-            <p className="truncate text-[12px] leading-tight font-medium text-[#5b6678]">
-              Case management
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setCollapsed(true)}
-            title="Collapse sidebar"
-            className="relative size-[24px] shrink-0 cursor-pointer rounded-md hover:bg-black/5"
-          >
-            <img
-              alt="Menu"
-              className="absolute inset-0 block size-full max-w-none"
-              src="/images/dashboard/icon-menu.svg"
-            />
-          </button>
+        <div
+          className={cn(
+            "absolute top-0 right-[40px] left-[60px] flex h-[40px] flex-col items-start justify-center overflow-hidden transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+            collapsed
+              ? "pointer-events-none -translate-x-2 opacity-0"
+              : "translate-x-0 opacity-100 delay-75"
+          )}
+        >
+          <p className="w-full truncate text-[16px] leading-tight font-extrabold tracking-[-0.2px] whitespace-nowrap text-[#0c2a5b] dark:text-sidebar-foreground">
+            MSWD · UIS
+          </p>
+          <p className="w-full truncate text-[12px] leading-tight font-medium whitespace-nowrap text-[#5b6678] dark:text-muted-foreground">
+            Case management
+          </p>
         </div>
-      )}
+
+        <button
+          type="button"
+          onClick={() => setCollapsed((prev) => !prev)}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          className={cn(
+            "absolute top-[8px] right-[8px] size-[24px] cursor-pointer rounded-md transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-black/5 motion-reduce:transition-none dark:hover:bg-white/10",
+            collapsed ? "translate-x-[-2px] translate-y-[-8px]" : "translate-x-0 translate-y-0"
+          )}
+        >
+          <img
+            alt="Menu"
+            className="absolute inset-0 block size-full max-w-none dark:brightness-0 dark:invert"
+            src="/images/dashboard/icon-menu.svg"
+          />
+        </button>
+      </div>
 
       {/* CASEWORK / CW Section */}
       <div className="w-full shrink-0 px-[12px] pt-[8px] pb-[6px]">
-        <p className="text-[11px] leading-normal font-bold tracking-[1px] text-[#5b6678] uppercase">
-          {collapsed ? "CW" : "CASEWORK"}
-        </p>
+        <div className="relative h-[16px] overflow-hidden">
+          <p
+            className={cn(
+              "absolute inset-0 text-[11px] leading-normal font-bold tracking-[1px] whitespace-nowrap text-[#5b6678] uppercase transition-opacity duration-200 motion-reduce:transition-none dark:text-muted-foreground",
+              collapsed ? "opacity-100 delay-75" : "pointer-events-none opacity-0"
+            )}
+          >
+            CW
+          </p>
+          <p
+            className={cn(
+              "absolute inset-0 text-[11px] leading-normal font-bold tracking-[1px] whitespace-nowrap text-[#5b6678] uppercase transition-[opacity,transform] duration-200 motion-reduce:transition-none dark:text-muted-foreground",
+              collapsed
+                ? "pointer-events-none -translate-x-1 opacity-0"
+                : "translate-x-0 opacity-100 delay-75"
+            )}
+          >
+            CASEWORK
+          </p>
+        </div>
       </div>
 
       <button
@@ -259,25 +276,32 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         onClick={() => router.visit("/")}
         title="Dashboard"
         className={cn(
-          "flex h-[44px] w-full shrink-0 cursor-pointer items-center gap-[12px] rounded-[12px] px-[12px] text-left transition-all",
+          "flex h-[44px] w-full shrink-0 cursor-pointer items-center gap-[12px] overflow-hidden rounded-[12px] px-[12px] text-left transition-all duration-200",
           isDashboardActive
-            ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)]"
-            : "text-[#0c2a5b] hover:bg-white/50"
+            ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)] dark:bg-sidebar-accent dark:text-sidebar-primary dark:shadow-none"
+            : "text-[#0c2a5b] hover:bg-white/50 dark:text-sidebar-foreground dark:hover:bg-sidebar-accent/60"
         )}
       >
         <SpaceDashboardIcon
-          className={isDashboardActive ? "text-[#1f5fd6]" : "text-[#0c2a5b]"}
+          className={
+            isDashboardActive
+              ? "text-[#1f5fd6] dark:text-sidebar-primary"
+              : "text-[#0c2a5b] dark:text-sidebar-foreground"
+          }
         />
-        {!collapsed && (
-          <span
-            className={cn(
-              "truncate text-[14px] font-semibold",
-              isDashboardActive ? "text-[#1f5fd6]" : "text-[#0c2a5b]"
-            )}
-          >
-            Dashboard
-          </span>
-        )}
+        <span
+          className={cn(
+            "min-w-0 truncate text-[14px] font-semibold whitespace-nowrap transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+            collapsed
+              ? "pointer-events-none -translate-x-1.5 opacity-0"
+              : "translate-x-0 opacity-100 delay-75",
+            isDashboardActive
+              ? "text-[#1f5fd6] dark:text-sidebar-primary"
+              : "text-[#0c2a5b] dark:text-sidebar-foreground"
+          )}
+        >
+          Dashboard
+        </span>
       </button>
 
       {(canViewCases || canViewPatients) && (
@@ -286,33 +310,57 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           onClick={handleOpenPatientCases}
           title="Patient Cases"
           className={cn(
-            "flex h-[44px] w-full shrink-0 cursor-pointer items-center gap-[12px] rounded-[12px] px-[12px] text-left transition-all",
+            "flex h-[44px] w-full shrink-0 cursor-pointer items-center gap-[12px] overflow-hidden rounded-[12px] px-[12px] text-left transition-all duration-200",
             isCasesActive
-              ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)]"
-              : "text-[#0c2a5b] hover:bg-white/50"
+              ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)] dark:bg-sidebar-accent dark:text-sidebar-primary dark:shadow-none"
+              : "text-[#0c2a5b] hover:bg-white/50 dark:text-sidebar-foreground dark:hover:bg-sidebar-accent/60"
           )}
         >
           <FolderSharedIcon
-            className={isCasesActive ? "text-[#1f5fd6]" : "text-[#0c2a5b]"}
+            className={
+              isCasesActive
+                ? "text-[#1f5fd6] dark:text-sidebar-primary"
+                : "text-[#0c2a5b] dark:text-sidebar-foreground"
+            }
           />
-          {!collapsed && (
-            <span
-              className={cn(
-                "truncate text-[14px] font-semibold",
-                isCasesActive ? "text-[#1f5fd6]" : "text-[#0c2a5b]"
-              )}
-            >
-              Patient Cases
-            </span>
-          )}
+          <span
+            className={cn(
+              "min-w-0 truncate text-[14px] font-semibold whitespace-nowrap transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+              collapsed
+                ? "pointer-events-none -translate-x-1.5 opacity-0"
+                : "translate-x-0 opacity-100 delay-75",
+              isCasesActive
+                ? "text-[#1f5fd6] dark:text-sidebar-primary"
+                : "text-[#0c2a5b] dark:text-sidebar-foreground"
+            )}
+          >
+            Patient Cases
+          </span>
         </button>
       )}
 
       {/* OVERSIGHT / OS Section */}
       <div className="w-full shrink-0 px-[12px] pt-[16px] pb-[6px]">
-        <p className="text-[11px] leading-normal font-bold tracking-[1px] text-[#5b6678] uppercase">
-          {collapsed ? "OS" : "OVERSIGHT"}
-        </p>
+        <div className="relative h-[16px] overflow-hidden">
+          <p
+            className={cn(
+              "absolute inset-0 text-[11px] leading-normal font-bold tracking-[1px] whitespace-nowrap text-[#5b6678] uppercase transition-opacity duration-200 motion-reduce:transition-none dark:text-muted-foreground",
+              collapsed ? "opacity-100 delay-75" : "pointer-events-none opacity-0"
+            )}
+          >
+            OS
+          </p>
+          <p
+            className={cn(
+              "absolute inset-0 text-[11px] leading-normal font-bold tracking-[1px] whitespace-nowrap text-[#5b6678] uppercase transition-[opacity,transform] duration-200 motion-reduce:transition-none dark:text-muted-foreground",
+              collapsed
+                ? "pointer-events-none -translate-x-1 opacity-0"
+                : "translate-x-0 opacity-100 delay-75"
+            )}
+          >
+            OVERSIGHT
+          </p>
+        </div>
       </div>
 
       {canManageQueue && (
@@ -321,28 +369,40 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           onClick={() => router.visit("/queue")}
           title="Queue"
           className={cn(
-            "flex h-[44px] shrink-0 cursor-pointer items-center rounded-[12px] px-[12px] text-left transition-all",
-            collapsed ? "gap-0" : "w-full gap-[12px]",
+            "flex h-[44px] w-full shrink-0 cursor-pointer items-center overflow-hidden rounded-[12px] px-[12px] text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            collapsed ? "gap-0" : "gap-[12px]",
             isQueueActive
-              ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)]"
-              : "text-[#0c2a5b] hover:bg-white/50"
+              ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)] dark:bg-sidebar-accent dark:text-sidebar-primary dark:shadow-none"
+              : "text-[#0c2a5b] hover:bg-white/50 dark:text-sidebar-foreground dark:hover:bg-sidebar-accent/60"
           )}
         >
-          <span className={cn("shrink-0", collapsed && "mr-[-6px]")}>
+          <span
+            className={cn(
+              "shrink-0 transition-[margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+              collapsed && "mr-[-6px]"
+            )}
+          >
             <QueueIcon
-              className={isQueueActive ? "text-[#1f5fd6]" : "text-[#0c2a5b]"}
+              className={
+                isQueueActive
+                  ? "text-[#1f5fd6] dark:text-sidebar-primary"
+                  : "text-[#0c2a5b] dark:text-sidebar-foreground"
+              }
             />
           </span>
-          {!collapsed && (
-            <span
-              className={cn(
-                "flex-1 truncate text-[14px] font-semibold",
-                isQueueActive ? "text-[#1f5fd6]" : "text-[#0c2a5b]"
-              )}
-            >
-              Queue
-            </span>
-          )}
+          <span
+            className={cn(
+              "min-w-0 truncate text-[14px] font-semibold whitespace-nowrap transition-[opacity,transform,max-width] duration-200 ease-out motion-reduce:transition-none",
+              collapsed
+                ? "pointer-events-none max-w-0 -translate-x-1.5 opacity-0"
+                : "max-w-[160px] flex-1 translate-x-0 opacity-100 delay-75",
+              isQueueActive
+                ? "text-[#1f5fd6] dark:text-sidebar-primary"
+                : "text-[#0c2a5b] dark:text-sidebar-foreground"
+            )}
+          >
+            Queue
+          </span>
         </button>
       )}
 
@@ -352,30 +412,42 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           onClick={() => router.visit("/approvals")}
           title="Approvals"
           className={cn(
-            "flex h-[44px] shrink-0 cursor-pointer items-center rounded-[12px] px-[12px] text-left transition-all",
-            collapsed ? "gap-0" : "w-full gap-[12px]",
+            "flex h-[44px] w-full shrink-0 cursor-pointer items-center overflow-hidden rounded-[12px] px-[12px] text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            collapsed ? "gap-0" : "gap-[12px]",
             isApprovalsActive
-              ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)]"
-              : "text-[#0c2a5b] hover:bg-white/50"
+              ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)] dark:bg-sidebar-accent dark:text-sidebar-primary dark:shadow-none"
+              : "text-[#0c2a5b] hover:bg-white/50 dark:text-sidebar-foreground dark:hover:bg-sidebar-accent/60"
           )}
         >
-          <span className={cn("shrink-0", collapsed && "mr-[-6px]")}>
+          <span
+            className={cn(
+              "shrink-0 transition-[margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+              collapsed && "mr-[-6px]"
+            )}
+          >
             <ApprovalIcon
-              className={isApprovalsActive ? "text-[#1f5fd6]" : "text-[#0c2a5b]"}
+              className={
+                isApprovalsActive
+                  ? "text-[#1f5fd6] dark:text-sidebar-primary"
+                  : "text-[#0c2a5b] dark:text-sidebar-foreground"
+              }
             />
           </span>
-          {!collapsed && (
-            <span
-              className={cn(
-                "flex-1 truncate text-[14px] font-semibold",
-                isApprovalsActive ? "text-[#1f5fd6]" : "text-[#0c2a5b]"
-              )}
-            >
-              Approvals
-            </span>
-          )}
+          <span
+            className={cn(
+              "min-w-0 truncate text-[14px] font-semibold whitespace-nowrap transition-[opacity,transform,max-width] duration-200 ease-out motion-reduce:transition-none",
+              collapsed
+                ? "pointer-events-none max-w-0 -translate-x-1.5 opacity-0"
+                : "max-w-[160px] flex-1 translate-x-0 opacity-100 delay-75",
+              isApprovalsActive
+                ? "text-[#1f5fd6] dark:text-sidebar-primary"
+                : "text-[#0c2a5b] dark:text-sidebar-foreground"
+            )}
+          >
+            Approvals
+          </span>
           {pendingApprovalsCount > 0 && (
-            <span className="relative flex h-[22px] min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#d7263d] px-[7.33px] text-[12px] leading-[22px] font-bold text-white">
+            <span className="relative flex h-[22px] min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#d7263d] px-[7.33px] text-[12px] leading-[22px] font-bold text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
               {pendingApprovalsCount}
             </span>
           )}
@@ -388,25 +460,32 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           onClick={() => router.visit("/reports/social-cases")}
           title="Reports"
           className={cn(
-            "flex h-[44px] w-full shrink-0 cursor-pointer items-center gap-[12px] rounded-[12px] px-[12px] text-left transition-all",
+            "flex h-[44px] w-full shrink-0 cursor-pointer items-center gap-[12px] overflow-hidden rounded-[12px] px-[12px] text-left transition-all duration-200",
             isReportsActive
-              ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)]"
-              : "text-[#0c2a5b] hover:bg-white/50"
+              ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)] dark:bg-sidebar-accent dark:text-sidebar-primary dark:shadow-none"
+              : "text-[#0c2a5b] hover:bg-white/50 dark:text-sidebar-foreground dark:hover:bg-sidebar-accent/60"
           )}
         >
           <BarChartIcon
-            className={isReportsActive ? "text-[#1f5fd6]" : "text-[#0c2a5b]"}
+            className={
+              isReportsActive
+                ? "text-[#1f5fd6] dark:text-sidebar-primary"
+                : "text-[#0c2a5b] dark:text-sidebar-foreground"
+            }
           />
-          {!collapsed && (
-            <span
-              className={cn(
-                "truncate text-[14px] font-semibold",
-                isReportsActive ? "text-[#1f5fd6]" : "text-[#0c2a5b]"
-              )}
-            >
-              Reports
-            </span>
-          )}
+          <span
+            className={cn(
+              "min-w-0 truncate text-[14px] font-semibold whitespace-nowrap transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+              collapsed
+                ? "pointer-events-none -translate-x-1.5 opacity-0"
+                : "translate-x-0 opacity-100 delay-75",
+              isReportsActive
+                ? "text-[#1f5fd6] dark:text-sidebar-primary"
+                : "text-[#0c2a5b] dark:text-sidebar-foreground"
+            )}
+          >
+            Reports
+          </span>
         </button>
       )}
 
@@ -416,29 +495,32 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           onClick={() => router.visit("/dar")}
           title="DAR"
           className={cn(
-            "flex h-[44px] w-full shrink-0 cursor-pointer items-center gap-[12px] rounded-[12px] px-[12px] text-left transition-all",
+            "flex h-[44px] w-full shrink-0 cursor-pointer items-center gap-[12px] overflow-hidden rounded-[12px] px-[12px] text-left transition-all duration-200",
             isDarActive
-              ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)]"
-              : "text-[#0c2a5b] hover:bg-white/50"
+              ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)] dark:bg-sidebar-accent dark:text-sidebar-primary dark:shadow-none"
+              : "text-[#0c2a5b] hover:bg-white/50 dark:text-sidebar-foreground dark:hover:bg-sidebar-accent/60"
           )}
         >
           <span className="relative flex size-[22px] shrink-0 items-center justify-center">
             <img
               alt=""
-              className="block size-full max-w-none"
+              className="block size-full max-w-none dark:brightness-0 dark:invert"
               src="/images/dashboard/icon-dar.svg"
             />
           </span>
-          {!collapsed && (
-            <span
-              className={cn(
-                "truncate text-[14px] font-semibold",
-                isDarActive ? "text-[#1f5fd6]" : "text-[#0c2a5b]"
-              )}
-            >
-              DAR
-            </span>
-          )}
+          <span
+            className={cn(
+              "min-w-0 truncate text-[14px] font-semibold whitespace-nowrap transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+              collapsed
+                ? "pointer-events-none -translate-x-1.5 opacity-0"
+                : "translate-x-0 opacity-100 delay-75",
+              isDarActive
+                ? "text-[#1f5fd6] dark:text-sidebar-primary"
+                : "text-[#0c2a5b] dark:text-sidebar-foreground"
+            )}
+          >
+            DAR
+          </span>
         </button>
       )}
 
@@ -448,29 +530,32 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           onClick={() => router.visit("/audit")}
           title="Audit"
           className={cn(
-            "flex h-[44px] w-full shrink-0 cursor-pointer items-center gap-[12px] rounded-[12px] px-[12px] text-left transition-all",
+            "flex h-[44px] w-full shrink-0 cursor-pointer items-center gap-[12px] overflow-hidden rounded-[12px] px-[12px] text-left transition-all duration-200",
             isAuditActive
-              ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)]"
-              : "text-[#0c2a5b] hover:bg-white/50"
+              ? "bg-white text-[#1f5fd6] shadow-[0px_1px_1px_rgba(12,42,91,0.06),0px_6px_8px_rgba(12,42,91,0.08)] dark:bg-sidebar-accent dark:text-sidebar-primary dark:shadow-none"
+              : "text-[#0c2a5b] hover:bg-white/50 dark:text-sidebar-foreground dark:hover:bg-sidebar-accent/60"
           )}
         >
           <span className="relative flex size-[22px] shrink-0 items-center justify-center">
             <img
               alt=""
-              className="block size-full max-w-none"
+              className="block size-full max-w-none dark:brightness-0 dark:invert"
               src="/images/dashboard/icon-audit.svg"
             />
           </span>
-          {!collapsed && (
-            <span
-              className={cn(
-                "truncate text-[14px] font-semibold",
-                isAuditActive ? "text-[#1f5fd6]" : "text-[#0c2a5b]"
-              )}
-            >
-              Audit
-            </span>
-          )}
+          <span
+            className={cn(
+              "min-w-0 truncate text-[14px] font-semibold whitespace-nowrap transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+              collapsed
+                ? "pointer-events-none -translate-x-1.5 opacity-0"
+                : "translate-x-0 opacity-100 delay-75",
+              isAuditActive
+                ? "text-[#1f5fd6] dark:text-sidebar-primary"
+                : "text-[#0c2a5b] dark:text-sidebar-foreground"
+            )}
+          >
+            Audit
+          </span>
         </button>
       )}
 
@@ -479,8 +564,8 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       {/* Bottom User Card */}
       <div
         className={cn(
-          "flex w-full shrink-0 items-center rounded-[14px] border border-[rgba(255,255,255,0.9)] bg-[rgba(255,255,255,0.72)] p-[13px]",
-          collapsed ? "justify-center p-[3px]" : "gap-[12px]"
+          "flex w-full shrink-0 items-center overflow-hidden rounded-[14px] border border-[rgba(255,255,255,0.9)] bg-[rgba(255,255,255,0.72)] transition-[padding,gap] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:border-sidebar-border dark:bg-card/80",
+          collapsed ? "gap-0 p-[2px]" : "gap-[12px] p-[13px]"
         )}
       >
         <div
@@ -489,33 +574,41 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           }}
           title={collapsed ? `${displayName} (Click to sign out)` : displayName}
           className={cn(
-            "flex size-[38px] shrink-0 items-center justify-center rounded-[19px] bg-[#0c2a5b] text-[13px] font-bold text-white",
+            "flex size-[38px] shrink-0 items-center justify-center rounded-[19px] bg-[#0c2a5b] text-[13px] font-bold text-white dark:bg-sidebar-primary dark:text-sidebar-primary-foreground",
             collapsed && "cursor-pointer"
           )}
         >
           {initials}
         </div>
-        {!collapsed && (
-          <>
-            <div className="flex min-w-0 flex-1 flex-col items-start overflow-hidden">
-              <p className="w-full truncate text-[13px] leading-tight font-bold text-[#0c2a5b]">
-                {displayName}
-              </p>
-              <p className="w-full truncate text-[12px] leading-tight font-normal text-[#5b6678]">
-                {displayRole}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => logout()}
-              disabled={isLoggingOut}
-              title="Sign out"
-              className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[#5b6678] transition-colors hover:bg-black/5 hover:text-[#0c2a5b] disabled:opacity-50"
-            >
-              <LogoutIcon />
-            </button>
-          </>
-        )}
+        <div
+          className={cn(
+            "flex min-w-0 flex-1 flex-col items-start overflow-hidden transition-[opacity,transform,max-width] duration-200 ease-out motion-reduce:transition-none",
+            collapsed
+              ? "pointer-events-none max-w-0 -translate-x-2 opacity-0"
+              : "max-w-[160px] translate-x-0 opacity-100 delay-75"
+          )}
+        >
+          <p className="w-full truncate text-[13px] leading-tight font-bold whitespace-nowrap text-[#0c2a5b] dark:text-sidebar-foreground">
+            {displayName}
+          </p>
+          <p className="w-full truncate text-[12px] leading-tight font-normal whitespace-nowrap text-[#5b6678] dark:text-muted-foreground">
+            {displayRole}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => logout()}
+          disabled={isLoggingOut}
+          title="Sign out"
+          tabIndex={collapsed ? -1 : 0}
+          aria-hidden={collapsed}
+          className={cn(
+            "flex h-[36px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] text-[#5b6678] transition-[opacity,width,background-color,color] duration-200 hover:bg-black/5 hover:text-[#0c2a5b] disabled:opacity-50 motion-reduce:transition-none dark:text-muted-foreground dark:hover:bg-white/10 dark:hover:text-sidebar-foreground",
+            collapsed ? "pointer-events-none w-0 opacity-0" : "w-[36px] opacity-100 delay-75"
+          )}
+        >
+          <LogoutIcon />
+        </button>
       </div>
     </aside>
   )

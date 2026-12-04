@@ -39,7 +39,7 @@ import {
 } from "../hooks/use-queue"
 import { QueueCard } from "./queue-card"
 import { TakeOverVisitDialog } from "./take-over-visit-dialog"
-import { TimeInDialog } from "./time-in-dialog"
+import { PatientQueueDialog } from "@/features/patients/components/dialogs/patient-queue-dialog"
 import { VisitDarPrompt } from "./visit-dar-prompt"
 import { VisitPrintPrompt } from "./visit-print-prompt"
 import type { ServiceVisit } from "../types"
@@ -566,7 +566,7 @@ export const QueueBoard: React.FC = () => {
         </DialogContent>
       </Dialog>
 
-      <TimeInDialog open={timeInOpen} onOpenChange={setTimeInOpen} />
+      <PatientQueueDialog open={timeInOpen} onOpenChange={setTimeInOpen} />
       <TakeOverVisitDialog
         visit={takeOverVisit}
         onClose={() => setTakeOverVisit(null)}
