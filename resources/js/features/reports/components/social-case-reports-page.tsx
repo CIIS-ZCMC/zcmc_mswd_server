@@ -14,7 +14,13 @@ import {
   Wallet,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -34,7 +40,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { ReportsSubnav } from "./reports-subnav"
-import { useReportExport, useSocialCaseReports } from "../hooks/use-social-case-reports"
+import {
+  useReportExport,
+  useSocialCaseReports,
+} from "../hooks/use-social-case-reports"
 import type { SocialCaseReportParams } from "../types/report.types"
 
 function formatCurrency(val: number): string {
@@ -49,7 +58,9 @@ export const SocialCaseReportsPage: React.FC = () => {
   const [datePreset, setDatePreset] = useState<string>("this_month")
   const [dateFrom, setDateFrom] = useState<string>(() => {
     const d = new Date()
-    return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().substring(0, 10)
+    return new Date(d.getFullYear(), d.getMonth(), 1)
+      .toISOString()
+      .substring(0, 10)
   })
   const [dateTo, setDateTo] = useState<string>(() => {
     return new Date().toISOString().substring(0, 10)
@@ -61,17 +72,33 @@ export const SocialCaseReportsPage: React.FC = () => {
     setDatePreset(preset)
     const now = new Date()
     if (preset === "this_month") {
-      setDateFrom(new Date(now.getFullYear(), now.getMonth(), 1).toISOString().substring(0, 10))
+      setDateFrom(
+        new Date(now.getFullYear(), now.getMonth(), 1)
+          .toISOString()
+          .substring(0, 10)
+      )
       setDateTo(now.toISOString().substring(0, 10))
     } else if (preset === "last_month") {
-      setDateFrom(new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().substring(0, 10))
-      setDateTo(new Date(now.getFullYear(), now.getMonth(), 0).toISOString().substring(0, 10))
+      setDateFrom(
+        new Date(now.getFullYear(), now.getMonth() - 1, 1)
+          .toISOString()
+          .substring(0, 10)
+      )
+      setDateTo(
+        new Date(now.getFullYear(), now.getMonth(), 0)
+          .toISOString()
+          .substring(0, 10)
+      )
     } else if (preset === "this_quarter") {
       const qMonth = Math.floor(now.getMonth() / 3) * 3
-      setDateFrom(new Date(now.getFullYear(), qMonth, 1).toISOString().substring(0, 10))
+      setDateFrom(
+        new Date(now.getFullYear(), qMonth, 1).toISOString().substring(0, 10)
+      )
       setDateTo(now.toISOString().substring(0, 10))
     } else if (preset === "year_to_date") {
-      setDateFrom(new Date(now.getFullYear(), 0, 1).toISOString().substring(0, 10))
+      setDateFrom(
+        new Date(now.getFullYear(), 0, 1).toISOString().substring(0, 10)
+      )
       setDateTo(now.toISOString().substring(0, 10))
     }
   }
@@ -83,7 +110,8 @@ export const SocialCaseReportsPage: React.FC = () => {
     case_type: caseType !== "ALL" ? caseType : undefined,
   }
 
-  const { data, isLoading, error, refetch, isFetching } = useSocialCaseReports(queryParams)
+  const { data, isLoading, error, refetch, isFetching } =
+    useSocialCaseReports(queryParams)
   const { downloadExport, isExporting, canGenerate } = useReportExport()
 
   const kpis = data?.kpis ?? {
@@ -96,25 +124,26 @@ export const SocialCaseReportsPage: React.FC = () => {
   }
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto bg-background text-foreground transition-colors duration-200">
+    <div className="flex h-full flex-col overflow-y-auto bg-[#f4f7fc] text-foreground transition-colors duration-200 dark:bg-background">
       {/* Sub Navigation */}
       <ReportsSubnav />
 
       {/* Header Banner */}
-      <div className="border-b border-border bg-card p-5 sm:p-6 shadow-2xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-7xl mx-auto">
-          <div className="flex items-center gap-3.5">
-            <div className="p-3 bg-primary/10 text-primary rounded-xl border border-primary/20">
-              <BarChart3 className="size-6" />
-            </div>
-            <div>
-              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight">
+      <div className="px-[24px] pt-[16px]">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[#edf3fe] text-[#1f5fd6] dark:bg-primary/10 dark:text-primary">
+                <BarChart3 className="size-[18px]" />
+              </span>
+              <h1 className="text-[24px] leading-[31.2px] font-bold tracking-[-0.4px] text-[#0c2a5b] dark:text-foreground">
                 Social Case Reports
               </h1>
-              <p className="text-xs sm:text-sm font-medium text-muted-foreground mt-0.5">
-                Aggregate caseload statistics, MSWD classifications, and assistance disaggregation.
-              </p>
             </div>
+            <p className="text-[13px] text-[#5b6678] dark:text-muted-foreground">
+              Aggregate caseload statistics, MSWD classifications, and
+              assistance disaggregation.
+            </p>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -123,9 +152,11 @@ export const SocialCaseReportsPage: React.FC = () => {
               size="sm"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="h-10 text-xs font-semibold gap-1.5"
+              className="h-[36px] cursor-pointer gap-[6px] rounded-full border border-[#cfd7e4] bg-white px-[14px] text-[13px] font-semibold text-[#0c2a5b] hover:bg-[#f4f7fc] dark:border-border dark:bg-card dark:text-foreground"
             >
-              <RefreshCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
+              />
               Refresh
             </Button>
 
@@ -133,7 +164,7 @@ export const SocialCaseReportsPage: React.FC = () => {
               <DropdownMenu>
                 <DropdownMenuTrigger
                   disabled={isExporting}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-bold text-xs sm:text-sm shadow-sm hover:opacity-90 cursor-pointer disabled:opacity-50"
+                  className="inline-flex h-[36px] cursor-pointer items-center gap-[6px] rounded-full bg-[#1f5fd6] px-[14px] text-[13px] font-semibold text-white shadow-[0px_6px_7px_rgba(31,95,214,0.25)] hover:bg-[#1950b8] disabled:opacity-50"
                 >
                   <Download className="size-4" />
                   {isExporting ? "Exporting..." : "Export Report"}
@@ -141,19 +172,19 @@ export const SocialCaseReportsPage: React.FC = () => {
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem
                     onClick={() => downloadExport(queryParams, "csv")}
-                    className="text-xs font-medium cursor-pointer"
+                    className="cursor-pointer text-[13px] font-medium"
                   >
                     Export as CSV (.csv)
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => downloadExport(queryParams, "xlsx")}
-                    className="text-xs font-medium cursor-pointer"
+                    className="cursor-pointer text-[13px] font-medium"
                   >
                     Export as Excel (.xlsx)
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => downloadExport(queryParams, "pdf")}
-                    className="text-xs font-medium cursor-pointer"
+                    className="cursor-pointer text-[13px] font-medium"
                   >
                     Export as PDF Document (.pdf)
                   </DropdownMenuItem>
@@ -165,26 +196,34 @@ export const SocialCaseReportsPage: React.FC = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-5 sm:p-6 space-y-6 max-w-7xl mx-auto w-full">
+      <div className="w-full flex-1 space-y-[14px] px-[24px] py-[14px]">
         {/* Filters Card */}
-        <Card className="border-border/80 bg-card/60">
+        <Card className="rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
           <CardContent className="p-4 sm:p-5">
-            <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3.5 w-full lg:w-auto flex-1">
+            <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-end">
+              <div className="grid w-full flex-1 grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-5 lg:w-auto">
                 {/* Preset Selector */}
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold flex items-center gap-1.5">
-                    <Calendar className="size-3.5 text-primary" /> Period Preset
+                  <Label className="flex items-center gap-1.5 text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground">
+                    <Calendar className="size-3.5 text-[#1f5fd6] dark:text-primary" />{" "}
+                    Period Preset
                   </Label>
-                  <Select value={datePreset} onValueChange={(val) => handlePresetChange(val || "this_month")}>
-                    <SelectTrigger className="h-9 text-xs">
+                  <Select
+                    value={datePreset}
+                    onValueChange={(val) =>
+                      handlePresetChange(val || "this_month")
+                    }
+                  >
+                    <SelectTrigger className="w-full rounded-full border-[#cfd7e4] bg-white text-[13px] data-[size=default]:h-[36px] dark:border-border dark:bg-card">
                       <SelectValue placeholder="Preset" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="this_month">This Month</SelectItem>
                       <SelectItem value="last_month">Last Month</SelectItem>
                       <SelectItem value="this_quarter">This Quarter</SelectItem>
-                      <SelectItem value="year_to_date">Year to Date (YTD)</SelectItem>
+                      <SelectItem value="year_to_date">
+                        Year to Date (YTD)
+                      </SelectItem>
                       <SelectItem value="custom">Custom Range</SelectItem>
                     </SelectContent>
                   </Select>
@@ -192,7 +231,9 @@ export const SocialCaseReportsPage: React.FC = () => {
 
                 {/* Date From */}
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">From Date</Label>
+                  <Label className="text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground">
+                    From Date
+                  </Label>
                   <Input
                     type="date"
                     value={dateFrom}
@@ -200,13 +241,15 @@ export const SocialCaseReportsPage: React.FC = () => {
                       setDateFrom(e.target.value)
                       setDatePreset("custom")
                     }}
-                    className="h-9 text-xs"
+                    className="h-[36px] w-full rounded-full border-[#cfd7e4] bg-white text-[13px] md:text-[13px] dark:border-border dark:bg-card"
                   />
                 </div>
 
                 {/* Date To */}
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">To Date</Label>
+                  <Label className="text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground">
+                    To Date
+                  </Label>
                   <Input
                     type="date"
                     value={dateTo}
@@ -214,17 +257,21 @@ export const SocialCaseReportsPage: React.FC = () => {
                       setDateTo(e.target.value)
                       setDatePreset("custom")
                     }}
-                    className="h-9 text-xs"
+                    className="h-[36px] w-full rounded-full border-[#cfd7e4] bg-white text-[13px] md:text-[13px] dark:border-border dark:bg-card"
                   />
                 </div>
 
                 {/* Admission Type Filter */}
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold flex items-center gap-1.5">
-                    <Filter className="size-3.5 text-primary" /> Admission Type
+                  <Label className="flex items-center gap-1.5 text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground">
+                    <Filter className="size-3.5 text-[#1f5fd6] dark:text-primary" />{" "}
+                    Admission Type
                   </Label>
-                  <Select value={admissionType} onValueChange={(val) => setAdmissionType(val || "ALL")}>
-                    <SelectTrigger className="h-9 text-xs">
+                  <Select
+                    value={admissionType}
+                    onValueChange={(val) => setAdmissionType(val || "ALL")}
+                  >
+                    <SelectTrigger className="w-full rounded-full border-[#cfd7e4] bg-white text-[13px] data-[size=default]:h-[36px] dark:border-border dark:bg-card">
                       <SelectValue placeholder="All types" />
                     </SelectTrigger>
                     <SelectContent>
@@ -239,11 +286,15 @@ export const SocialCaseReportsPage: React.FC = () => {
 
                 {/* Case Type Filter */}
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold flex items-center gap-1.5">
-                    <Filter className="size-3.5 text-primary" /> Case Type
+                  <Label className="flex items-center gap-1.5 text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground">
+                    <Filter className="size-3.5 text-[#1f5fd6] dark:text-primary" />{" "}
+                    Case Type
                   </Label>
-                  <Select value={caseType} onValueChange={(val) => setCaseType(val || "ALL")}>
-                    <SelectTrigger className="h-9 text-xs">
+                  <Select
+                    value={caseType}
+                    onValueChange={(val) => setCaseType(val || "ALL")}
+                  >
+                    <SelectTrigger className="w-full rounded-full border-[#cfd7e4] bg-white text-[13px] data-[size=default]:h-[36px] dark:border-border dark:bg-card">
                       <SelectValue placeholder="All case types" />
                     </SelectTrigger>
                     <SelectContent>
@@ -262,142 +313,156 @@ export const SocialCaseReportsPage: React.FC = () => {
         </Card>
 
         {/* Protective Exclusion Notice Banner */}
-        <div className="flex items-center gap-3 p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-900 dark:text-amber-200">
+        <div className="flex items-center gap-3 rounded-[12px] border border-[#f0dcae] bg-[#fff5e0] p-3.5 text-[13px] text-[#8a5300] dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
           <ShieldAlert className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <span>
-            <strong>Confidentiality Notice:</strong> Protective case specifics (e.g. sensitive legal narratives and protective identity data) are automatically excluded from aggregate public reports for statutory compliance.
+            <strong>Confidentiality Notice:</strong> Protective case specifics
+            (e.g. sensitive legal narratives and protective identity data) are
+            automatically excluded from aggregate public reports for statutory
+            compliance.
           </span>
         </div>
 
         {/* Error / Loading State */}
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Skeleton className="h-28 rounded-xl" />
-            <Skeleton className="h-28 rounded-xl" />
-            <Skeleton className="h-28 rounded-xl" />
-            <Skeleton className="h-28 rounded-xl" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Skeleton className="h-28 rounded-[16px]" />
+            <Skeleton className="h-28 rounded-[16px]" />
+            <Skeleton className="h-28 rounded-[16px]" />
+            <Skeleton className="h-28 rounded-[16px]" />
           </div>
         ) : error ? (
           <Alert variant="destructive" className="border-2 p-5">
-            <AlertTitle className="text-base font-bold">Failed to Load Reports</AlertTitle>
-            <AlertDescription className="text-sm font-medium mt-1">
-              Could not retrieve statistical data from the reporting service. Please check your network connection and permissions.
+            <AlertTitle className="text-base font-bold">
+              Failed to Load Reports
+            </AlertTitle>
+            <AlertDescription className="mt-1 text-[13px] font-medium">
+              Could not retrieve statistical data from the reporting service.
+              Please check your network connection and permissions.
             </AlertDescription>
           </Alert>
         ) : (
           <>
             {/* Top KPI Stat Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Card className="border-border/80 bg-card/80 shadow-xs">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Card className="rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
-                    <CardDescription className="text-xs font-bold uppercase tracking-wider">
+                    <CardDescription className="text-[13px] font-semibold text-[#5b6678] dark:text-muted-foreground">
                       Total Cases Handled
                     </CardDescription>
-                    <Layers className="size-4 text-blue-500" />
+                    <Layers className="size-4 text-[#1f5fd6] dark:text-primary" />
                   </div>
-                  <CardTitle className="text-2xl sm:text-3xl font-extrabold text-foreground">
+                  <CardTitle className="text-[24px] font-bold text-[#0c2a5b] dark:text-foreground">
                     {kpis.totalCases.toLocaleString()}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="pt-0 text-[11px] text-muted-foreground flex items-center gap-2">
-                  <Badge variant="secondary" className="text-[10px] bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
+                <CardContent className="flex items-center gap-2 pt-0 text-[12px] text-[#5b6678] dark:text-muted-foreground">
+                  <Badge
+                    variant="secondary"
+                    className="rounded-full border-transparent bg-[#edf3fe] text-[12px] font-bold text-[#1f5fd6] dark:bg-primary/10 dark:text-primary"
+                  >
                     {kpis.activeCases} active
                   </Badge>
                   <span>• {kpis.closedCases} closed</span>
                 </CardContent>
               </Card>
 
-              <Card className="border-border/80 bg-card/80 shadow-xs">
+              <Card className="rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
-                    <CardDescription className="text-xs font-bold uppercase tracking-wider">
+                    <CardDescription className="text-[13px] font-semibold text-[#5b6678] dark:text-muted-foreground">
                       Patients Served
                     </CardDescription>
-                    <Users className="size-4 text-emerald-500" />
+                    <Users className="size-4 text-[#1f5fd6] dark:text-primary" />
                   </div>
-                  <CardTitle className="text-2xl sm:text-3xl font-extrabold text-foreground">
+                  <CardTitle className="text-[24px] font-bold text-[#0c2a5b] dark:text-foreground">
                     {kpis.totalPatientsServed.toLocaleString()}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="pt-0 text-[11px] text-muted-foreground">
+                <CardContent className="pt-0 text-[12px] text-[#5b6678] dark:text-muted-foreground">
                   Unique patient profiles assessed
                 </CardContent>
               </Card>
 
-              <Card className="border-border/80 bg-card/80 shadow-xs">
+              <Card className="rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
-                    <CardDescription className="text-xs font-bold uppercase tracking-wider">
+                    <CardDescription className="text-[13px] font-semibold text-[#5b6678] dark:text-muted-foreground">
                       New Cases Opened
                     </CardDescription>
-                    <TrendingUp className="size-4 text-purple-500" />
+                    <TrendingUp className="size-4 text-[#1f5fd6] dark:text-primary" />
                   </div>
-                  <CardTitle className="text-2xl sm:text-3xl font-extrabold text-foreground">
+                  <CardTitle className="text-[24px] font-bold text-[#0c2a5b] dark:text-foreground">
                     {kpis.openedCases.toLocaleString()}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="pt-0 text-[11px] text-muted-foreground">
+                <CardContent className="pt-0 text-[12px] text-[#5b6678] dark:text-muted-foreground">
                   Episodes initiated in selected window
                 </CardContent>
               </Card>
 
-              <Card className="border-border/80 bg-card/80 shadow-xs">
+              <Card className="rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
-                    <CardDescription className="text-xs font-bold uppercase tracking-wider">
+                    <CardDescription className="text-[13px] font-semibold text-[#5b6678] dark:text-muted-foreground">
                       Total Assistance Disbursed
                     </CardDescription>
-                    <Wallet className="size-4 text-amber-500" />
+                    <Wallet className="size-4 text-[#1f5fd6] dark:text-primary" />
                   </div>
-                  <CardTitle className="text-2xl sm:text-3xl font-extrabold text-foreground">
+                  <CardTitle className="text-[24px] font-bold text-[#0c2a5b] dark:text-foreground">
                     {formatCurrency(kpis.totalFinancialAssistance)}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="pt-0 text-[11px] text-muted-foreground">
+                <CardContent className="pt-0 text-[12px] text-[#5b6678] dark:text-muted-foreground">
                   MSWD financial & medical assistance
                 </CardContent>
               </Card>
             </div>
 
             {/* Breakdown Visualizations */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               {/* MSWD Classification Disaggregation */}
-              <Card className="border-border/80 bg-card/60">
+              <Card className="rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-sm font-bold flex items-center gap-2">
-                      <PieChart className="size-4 text-primary" />
+                    <CardTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0c2a5b] dark:text-foreground">
+                      <PieChart className="size-[18px] text-[#1f5fd6] dark:text-primary" />
                       Cases by MSWD Classification
                     </CardTitle>
-                    <Badge variant="outline" className="text-[11px] font-mono">
+                    <Badge
+                      variant="outline"
+                      className="rounded-full border-[#cfd7e4] text-[12px] text-[#5b6678] dark:text-muted-foreground"
+                    >
                       Categories A - D
                     </Badge>
                   </div>
-                  <CardDescription className="text-xs">
-                    Patient classification distribution according to DOH MSWD scoring.
+                  <CardDescription className="text-[13px] text-[#5b6678] dark:text-muted-foreground">
+                    Patient classification distribution according to DOH MSWD
+                    scoring.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3 pt-2">
                   {data?.byCategory.length === 0 ? (
-                    <div className="text-center py-6 text-xs text-muted-foreground">
+                    <div className="py-6 text-center text-[13px] text-[#5b6678] dark:text-muted-foreground">
                       No classification data available for this range.
                     </div>
                   ) : (
                     data?.byCategory.map((cat, idx) => {
                       const total = kpis.totalCases || 1
-                      const pct = cat.percentage ?? Math.round((cat.count / total) * 100)
+                      const pct =
+                        cat.percentage ?? Math.round((cat.count / total) * 100)
                       return (
                         <div key={idx} className="space-y-1">
-                          <div className="flex justify-between text-xs font-semibold">
+                          <div className="flex justify-between text-[13px] font-semibold text-[#1b2433] dark:text-foreground">
                             <span>{cat.label}</span>
-                            <span className="text-muted-foreground">
+                            <span className="text-[#5b6678] dark:text-muted-foreground">
                               {cat.count.toLocaleString()} cases ({pct}%)
                             </span>
                           </div>
-                          <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#edf3fe] dark:bg-muted">
                             <div
-                              className="h-full bg-primary rounded-full transition-all duration-500"
+                              className="h-full rounded-full bg-[#1f5fd6] transition-all duration-500 dark:bg-primary"
                               style={{ width: `${Math.min(pct, 100)}%` }}
                             />
                           </div>
@@ -409,41 +474,46 @@ export const SocialCaseReportsPage: React.FC = () => {
               </Card>
 
               {/* Admission Type Breakdown */}
-              <Card className="border-border/80 bg-card/60">
+              <Card className="rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-sm font-bold flex items-center gap-2">
-                      <Layers className="size-4 text-primary" />
+                    <CardTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0c2a5b] dark:text-foreground">
+                      <Layers className="size-[18px] text-[#1f5fd6] dark:text-primary" />
                       Cases by Admission Encounter
                     </CardTitle>
-                    <Badge variant="outline" className="text-[11px] font-mono">
+                    <Badge
+                      variant="outline"
+                      className="rounded-full border-[#cfd7e4] text-[12px] text-[#5b6678] dark:text-muted-foreground"
+                    >
                       HIS Types
                     </Badge>
                   </div>
-                  <CardDescription className="text-xs">
+                  <CardDescription className="text-[13px] text-[#5b6678] dark:text-muted-foreground">
                     Encounter mode at time of MSWD intake assessment.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3 pt-2">
                   {data?.byAdmissionType.length === 0 ? (
-                    <div className="text-center py-6 text-xs text-muted-foreground">
+                    <div className="py-6 text-center text-[13px] text-[#5b6678] dark:text-muted-foreground">
                       No encounter data available for this range.
                     </div>
                   ) : (
                     data?.byAdmissionType.map((item, idx) => {
                       const total = kpis.totalCases || 1
-                      const pct = item.percentage ?? Math.round((item.count / total) * 100)
+                      const pct =
+                        item.percentage ??
+                        Math.round((item.count / total) * 100)
                       return (
                         <div key={idx} className="space-y-1">
-                          <div className="flex justify-between text-xs font-semibold">
+                          <div className="flex justify-between text-[13px] font-semibold text-[#1b2433] dark:text-foreground">
                             <span>{item.label}</span>
-                            <span className="text-muted-foreground">
+                            <span className="text-[#5b6678] dark:text-muted-foreground">
                               {item.count.toLocaleString()} cases ({pct}%)
                             </span>
                           </div>
-                          <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#edf3fe] dark:bg-muted">
                             <div
-                              className="h-full bg-blue-600 rounded-full transition-all duration-500"
+                              className="h-full rounded-full bg-[#1f5fd6] transition-all duration-500 dark:bg-primary"
                               style={{ width: `${Math.min(pct, 100)}%` }}
                             />
                           </div>
@@ -455,36 +525,38 @@ export const SocialCaseReportsPage: React.FC = () => {
               </Card>
 
               {/* Social Worker Caseload Distribution */}
-              <Card className="border-border/80 bg-card/60">
+              <Card className="rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-bold flex items-center gap-2">
-                    <UserCheck className="size-4 text-primary" />
+                  <CardTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0c2a5b] dark:text-foreground">
+                    <UserCheck className="size-[18px] text-[#1f5fd6] dark:text-primary" />
                     Caseload Distribution by Social Worker
                   </CardTitle>
-                  <CardDescription className="text-xs">
+                  <CardDescription className="text-[13px] text-[#5b6678] dark:text-muted-foreground">
                     Active and assigned case volume per team member.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3 pt-2">
                   {data?.byWorker.length === 0 ? (
-                    <div className="text-center py-6 text-xs text-muted-foreground">
+                    <div className="py-6 text-center text-[13px] text-[#5b6678] dark:text-muted-foreground">
                       No worker caseload distribution recorded.
                     </div>
                   ) : (
                     data?.byWorker.map((worker, idx) => {
                       const total = kpis.totalCases || 1
-                      const pct = worker.percentage ?? Math.round((worker.count / total) * 100)
+                      const pct =
+                        worker.percentage ??
+                        Math.round((worker.count / total) * 100)
                       return (
                         <div key={idx} className="space-y-1">
-                          <div className="flex justify-between text-xs font-semibold">
+                          <div className="flex justify-between text-[13px] font-semibold text-[#1b2433] dark:text-foreground">
                             <span>{worker.label}</span>
-                            <span className="text-muted-foreground">
+                            <span className="text-[#5b6678] dark:text-muted-foreground">
                               {worker.count.toLocaleString()} cases ({pct}%)
                             </span>
                           </div>
-                          <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#edf3fe] dark:bg-muted">
                             <div
-                              className="h-full bg-emerald-600 rounded-full transition-all duration-500"
+                              className="h-full rounded-full bg-[#1f5fd6] transition-all duration-500 dark:bg-primary"
                               style={{ width: `${Math.min(pct, 100)}%` }}
                             />
                           </div>
@@ -496,36 +568,39 @@ export const SocialCaseReportsPage: React.FC = () => {
               </Card>
 
               {/* Case / Transaction Type Breakdown */}
-              <Card className="border-border/80 bg-card/60">
+              <Card className="rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-bold flex items-center gap-2">
-                    <TrendingUp className="size-4 text-primary" />
+                  <CardTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0c2a5b] dark:text-foreground">
+                    <TrendingUp className="size-[18px] text-[#1f5fd6] dark:text-primary" />
                     Cases by Transaction / Service Type
                   </CardTitle>
-                  <CardDescription className="text-xs">
-                    Breakdown by clinical and social work service classification.
+                  <CardDescription className="text-[13px] text-[#5b6678] dark:text-muted-foreground">
+                    Breakdown by clinical and social work service
+                    classification.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3 pt-2">
                   {data?.byCaseType.length === 0 ? (
-                    <div className="text-center py-6 text-xs text-muted-foreground">
+                    <div className="py-6 text-center text-[13px] text-[#5b6678] dark:text-muted-foreground">
                       No case transaction types recorded.
                     </div>
                   ) : (
                     data?.byCaseType.map((item, idx) => {
                       const total = kpis.totalCases || 1
-                      const pct = item.percentage ?? Math.round((item.count / total) * 100)
+                      const pct =
+                        item.percentage ??
+                        Math.round((item.count / total) * 100)
                       return (
                         <div key={idx} className="space-y-1">
-                          <div className="flex justify-between text-xs font-semibold">
+                          <div className="flex justify-between text-[13px] font-semibold text-[#1b2433] dark:text-foreground">
                             <span>{item.label}</span>
-                            <span className="text-muted-foreground">
+                            <span className="text-[#5b6678] dark:text-muted-foreground">
                               {item.count.toLocaleString()} cases ({pct}%)
                             </span>
                           </div>
-                          <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#edf3fe] dark:bg-muted">
                             <div
-                              className="h-full bg-purple-600 rounded-full transition-all duration-500"
+                              className="h-full rounded-full bg-[#1f5fd6] transition-all duration-500 dark:bg-primary"
                               style={{ width: `${Math.min(pct, 100)}%` }}
                             />
                           </div>

@@ -193,12 +193,12 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
       <DialogContent className="sm:max-w-[540px]">
         <DialogHeader className="space-y-1.5 border-b pb-3">
           <div className="flex items-center gap-2">
-            <FileCheck className="size-5 shrink-0 text-primary" />
-            <DialogTitle className="text-lg font-bold text-foreground sm:text-xl">
+            <FileCheck className="size-5 shrink-0 text-[#1f5fd6] dark:text-primary" />
+            <DialogTitle className="text-[16px] font-bold text-[#0c2a5b] dark:text-foreground">
               {isEditing ? "Edit DAR Entry" : "New DAR Entry"}
             </DialogTitle>
           </div>
-          <DialogDescription className="text-xs font-medium text-muted-foreground sm:text-sm">
+          <DialogDescription className="text-[13px] text-[#5b6678] dark:text-muted-foreground">
             Daily Accomplishment Report entry for{" "}
             <span className="font-bold text-foreground">{currentDate}</span>.
           </DialogDescription>
@@ -208,10 +208,10 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
           {error && (
             <Alert variant="destructive">
               <AlertCircle className="size-4 shrink-0" />
-              <AlertTitle className="text-xs font-bold">
+              <AlertTitle className="text-[13px] font-bold">
                 Unable to save
               </AlertTitle>
-              <AlertDescription className="mt-0.5 text-xs">
+              <AlertDescription className="mt-0.5 text-[13px]">
                 {error}
               </AlertDescription>
             </Alert>
@@ -219,15 +219,15 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
 
           {/* Patient Selection */}
           <div className="space-y-2">
-            <Label className="text-xs font-bold tracking-wider text-foreground uppercase">
+            <Label className="text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground">
               Patient (MSWD Registry){" "}
               <span className="text-destructive">*</span>
             </Label>
 
             {selectedPatient ? (
-              <div className="space-y-2 rounded-xl border bg-muted/40 p-3.5">
+              <div className="space-y-2 rounded-[14px] border border-[#d9e6fc] bg-[#edf3fe] p-3.5 dark:border-primary/30 dark:bg-primary/10">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+                  <div className="flex items-center gap-2 text-[15px] font-bold text-[#0c2a5b] dark:text-foreground">
                     <UserCheck className="size-4.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span>{selectedPatient.name}</span>
                   </div>
@@ -237,28 +237,28 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
                       variant="ghost"
                       size="sm"
                       onClick={() => setSelectedPatient(null)}
-                      className="h-7 px-2 text-xs font-bold text-muted-foreground hover:text-foreground"
+                      className="h-[36px] cursor-pointer gap-[6px] rounded-full px-[12px] text-[13px] font-semibold text-[#5b6678] hover:text-[#0c2a5b] dark:text-muted-foreground"
                     >
                       <X className="mr-1 size-3.5" /> Change
                     </Button>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                <div className="grid grid-cols-2 gap-2 text-[13px] text-[#5b6678] dark:text-muted-foreground">
                   <div>
                     Hospital #:{" "}
-                    <strong className="text-foreground">
+                    <strong className="text-[#1b2433] dark:text-foreground">
                       {selectedPatient.hospital_id ?? "—"}
                     </strong>
                   </div>
                   <div>
                     MSWD ID:{" "}
-                    <strong className="text-foreground">
+                    <strong className="text-[#1b2433] dark:text-foreground">
                       {selectedPatient.mswd_id ?? "—"}
                     </strong>
                   </div>
                   <div>
                     Age / Sex:{" "}
-                    <strong className="text-foreground">
+                    <strong className="text-[#1b2433] dark:text-foreground">
                       {selectedPatient.age !== null
                         ? `${selectedPatient.age} y/o`
                         : "—"}{" "}
@@ -268,7 +268,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
                   <div className="truncate">
                     Address:{" "}
                     <strong
-                      className="text-foreground"
+                      className="text-[#1b2433] dark:text-foreground"
                       title={selectedPatient.address ?? undefined}
                     >
                       {selectedPatient.address ?? "—"}
@@ -285,7 +285,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
                     placeholder="Search patient by name, Hosp #, or MSWD ID…"
                     value={patientSearch}
                     onChange={(e) => setPatientSearch(e.target.value)}
-                    className="h-10 pr-8 pl-9 text-sm font-medium"
+                    className="h-[36px] rounded-full border-[#cfd7e4] bg-white pr-8 pl-9 text-[13px] md:text-[13px] dark:border-border dark:bg-card"
                     autoFocus
                   />
                   {patientSearch && (
@@ -300,7 +300,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
                 </div>
 
                 {isSearching ? (
-                  <div className="flex items-center gap-2 rounded-lg border bg-muted/20 p-3 text-xs font-medium text-muted-foreground">
+                  <div className="flex items-center gap-2 rounded-[12px] border border-[#e4e9f2] bg-[#f4f7fc] p-3 text-[13px] text-[#5b6678] dark:border-border dark:bg-muted/20 dark:text-muted-foreground">
                     <Loader2 className="size-4 animate-spin text-primary" />
                     Searching MSWD patient registry…
                   </div>
@@ -341,10 +341,10 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
                               setPatientSearch("")
                               setDebouncedSearch("")
                             }}
-                            className="group flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left text-xs transition-colors hover:bg-accent/60"
+                            className="group flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left text-[13px] transition-colors hover:bg-accent/60"
                           >
                             <div className="space-y-0.5">
-                              <div className="text-sm font-bold text-foreground transition-colors group-hover:text-primary">
+                              <div className="text-[15px] font-bold text-[#0c2a5b] transition-colors group-hover:text-[#1f5fd6] dark:text-foreground dark:group-hover:text-primary">
                                 {fullName}
                               </div>
                               <div className="flex items-center gap-2 text-muted-foreground">
@@ -366,7 +366,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
                       })}
                     </div>
                   ) : (
-                    <div className="rounded-lg border bg-muted/20 p-3 text-center text-xs text-muted-foreground">
+                    <div className="rounded-[12px] border border-[#e4e9f2] bg-[#f4f7fc] p-3 text-center text-[13px] text-[#5b6678] dark:border-border dark:bg-muted/20 dark:text-muted-foreground">
                       No matching patient found in MSWD registry for “
                       {debouncedSearch}”.
                     </div>
@@ -386,7 +386,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
             <div className="space-y-1.5">
               <Label
                 htmlFor="dar-activity"
-                className="text-xs font-bold tracking-wider text-foreground uppercase"
+                className="text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground"
               >
                 Activity / Service <span className="text-destructive">*</span>
               </Label>
@@ -396,7 +396,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
               >
                 <SelectTrigger
                   id="dar-activity"
-                  className="h-10 w-full border text-sm font-medium"
+                  className="h-[36px] w-full rounded-full border border-[#cfd7e4] bg-white px-3.5 text-[13px] data-[size=default]:h-[36px] md:text-[13px] dark:border-border dark:bg-card"
                 >
                   <SelectValue placeholder="Select activity">
                     {(value: string | null) =>
@@ -409,7 +409,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
                     <SelectItem
                       key={key}
                       value={key}
-                      className="text-sm font-medium"
+                      className="text-[13px] font-medium"
                     >
                       {label}
                     </SelectItem>
@@ -421,7 +421,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
             <div className="space-y-1.5">
               <Label
                 htmlFor="dar-served-time"
-                className="text-xs font-bold tracking-wider text-foreground uppercase"
+                className="text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground"
               >
                 Time Served (Optional)
               </Label>
@@ -431,7 +431,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
                   type="time"
                   value={servedTime}
                   onChange={(e) => setServedTime(e.target.value)}
-                  className="h-10 text-sm font-medium"
+                  className="h-[36px] rounded-full border-[#cfd7e4] bg-white px-3.5 text-[13px] md:text-[13px] dark:border-border dark:bg-card"
                 />
               </div>
             </div>
@@ -442,7 +442,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
             <div className="flex items-center justify-between">
               <Label
                 htmlFor="dar-remarks"
-                className="text-xs font-bold tracking-wider text-foreground uppercase"
+                className="text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground"
               >
                 Remarks / Notes (Optional)
               </Label>
@@ -456,7 +456,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
               value={remarks}
               maxLength={500}
               onChange={(e) => setRemarks(e.target.value)}
-              className="min-h-20 text-sm"
+              className="min-h-20 rounded-[12px] border-[#cfd7e4] text-[13px] md:text-[13px] dark:border-border"
             />
           </div>
 
@@ -466,14 +466,14 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isSaving}
-              className="h-10 px-4 text-sm font-bold"
+              className="h-[36px] cursor-pointer gap-[6px] rounded-full border border-[#cfd7e4] bg-white px-[14px] text-[13px] font-semibold text-[#0c2a5b] hover:bg-[#f4f7fc] dark:border-border dark:bg-card dark:text-foreground"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isSaving || !selectedPatient}
-              className="h-10 gap-2 px-5 text-sm font-bold"
+              className="h-[36px] cursor-pointer gap-[6px] rounded-full bg-[#1f5fd6] px-[16px] text-[13px] font-semibold text-white shadow-[0px_6px_7px_rgba(31,95,214,0.25)] hover:bg-[#1950b8]"
             >
               {isSaving ? (
                 <>

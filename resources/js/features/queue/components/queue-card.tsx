@@ -97,45 +97,28 @@ export const QueueCard: React.FC<QueueCardProps> = ({
 
   return (
     <Card
-      className={`group relative gap-0 overflow-hidden border py-0 shadow-2xs transition-all duration-200 hover:shadow-xs ${
+      className={`gap-0 rounded-[16px] border py-0 shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:bg-card ${
         isOverTarget
-          ? "border-destructive/50 bg-destructive/5 dark:bg-destructive/10"
-          : isWaiting
-            ? "border-amber-500/30 bg-card hover:border-amber-500/50"
-            : isInProgress
-              ? "border-blue-500/40 bg-card hover:border-blue-500/60"
-              : "border-border/80 bg-card hover:border-emerald-500/40"
+          ? "border-destructive/50 bg-white"
+          : "border-[#e4e9f2] bg-white hover:border-[#1f5fd6]/50 dark:border-border"
       }`}
     >
-      {/* Top Accent Strip */}
-      <div
-        className={`h-0.5 w-full ${
-          isOverTarget
-            ? "animate-pulse bg-destructive"
-            : isWaiting
-              ? "bg-amber-500"
-              : isInProgress
-                ? "bg-blue-500"
-                : "bg-emerald-500"
-        }`}
-      />
-
-      <CardContent className="space-y-2 p-2.5">
+      <CardContent className="space-y-[10px] p-[14px]">
         {/* Header: Patient Info & Encounter No */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 space-y-0.5">
-            <h5 className="line-clamp-1 text-xs leading-tight font-bold text-foreground sm:text-[13px]">
+            <h5 className="line-clamp-1 text-[15px] leading-normal font-bold text-[#0c2a5b] dark:text-foreground">
               {visit.patient?.name || `Patient #${visit.patientId}`}
             </h5>
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] leading-none text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-1.5 text-[13px] text-[#5b6678] dark:text-muted-foreground">
               <span>
                 Hosp:{" "}
-                <strong className="font-mono text-foreground">
+                <strong className="font-mono text-[#1b2433] dark:text-foreground">
                   {visit.patient?.hospital_id ?? "—"}
                 </strong>
               </span>
               <span>•</span>
-              <span className="font-semibold text-primary">
+              <span className="font-semibold text-[#1f5fd6] dark:text-primary">
                 #{visit.hisTransactionId}
               </span>
             </div>
@@ -143,12 +126,12 @@ export const QueueCard: React.FC<QueueCardProps> = ({
 
           <Badge
             variant="outline"
-            className={`h-4.5 shrink-0 px-1.5 py-0 text-[9px] font-bold tracking-wider uppercase ${
+            className={`h-[24px] shrink-0 rounded-full border-transparent px-[10px] text-[12px] font-bold capitalize ${
               isWaiting
-                ? "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                ? "bg-[#fff5e0] text-[#8a5300] dark:bg-amber-950/60 dark:text-amber-300"
                 : isInProgress
-                  ? "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300"
-                  : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                  ? "bg-[#edf3fe] text-[#1f5fd6] dark:bg-blue-950/60 dark:text-blue-300"
+                  : "bg-[#e8f6ef] text-[#146b43] dark:bg-emerald-950/60 dark:text-emerald-300"
             }`}
           >
             {visit.status.replace("_", " ")}
@@ -157,20 +140,22 @@ export const QueueCard: React.FC<QueueCardProps> = ({
 
         {/* Purpose / Remarks */}
         {visit.purpose && (
-          <p className="line-clamp-1 text-[11px] leading-tight text-muted-foreground">
+          <p className="line-clamp-1 text-[13px] text-[#5b6678] dark:text-muted-foreground">
             Purpose:{" "}
-            <span className="font-medium text-foreground">{visit.purpose}</span>
+            <span className="font-medium text-[#1b2433] dark:text-foreground">
+              {visit.purpose}
+            </span>
           </p>
         )}
 
         {/* Compact Single-Line Timers & Compliance Block */}
-        <div className="flex items-center justify-between gap-2 rounded-md border border-border/60 bg-muted/20 px-2.5 py-1.5">
+        <div className="flex items-center justify-between gap-2 rounded-[12px] bg-[#f4f7fc] px-[12px] py-[8px] dark:bg-muted/40">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Clock className="size-3 shrink-0 text-primary" />
-            <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
+            <Clock className="size-4 shrink-0 text-[#1f5fd6] dark:text-primary" />
+            <span className="text-[12px] font-semibold text-[#5b6678] dark:text-muted-foreground">
               {isWaiting ? "Wait:" : isInProgress ? "Serving:" : "Total:"}
             </span>
-            <span className="font-mono text-xs font-black text-foreground sm:text-sm">
+            <span className="font-mono text-[15px] font-bold text-[#0c2a5b] dark:text-foreground">
               {isCompleted
                 ? visit.totalMinutes !== null
                   ? `${visit.totalMinutes}m`
@@ -178,15 +163,15 @@ export const QueueCard: React.FC<QueueCardProps> = ({
                 : formatElapsed(elapsedSeconds)}
             </span>
             {isCompleted && (
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-[12px] text-[#5b6678] dark:text-muted-foreground">
                 (W:{" "}
-                <strong className="font-mono text-foreground">
+                <strong className="font-mono text-[#1b2433] dark:text-foreground">
                   {visit.waitingMinutes !== null
                     ? `${visit.waitingMinutes}m`
                     : "—"}
                 </strong>{" "}
                 · P:{" "}
-                <strong className="font-mono text-foreground">
+                <strong className="font-mono text-[#1b2433] dark:text-foreground">
                   {visit.processingMinutes !== null
                     ? `${visit.processingMinutes}m`
                     : "—"}
@@ -200,14 +185,14 @@ export const QueueCard: React.FC<QueueCardProps> = ({
           {isOverTarget ? (
             <Badge
               variant="destructive"
-              className="h-4.5 shrink-0 animate-pulse px-1.5 py-0 text-[9px] font-bold"
+              className="h-[24px] shrink-0 rounded-full px-[10px] text-[12px] font-bold"
             >
               Over Target
             </Badge>
           ) : isWithinTarget ? (
             <Badge
               variant="outline"
-              className="h-4.5 shrink-0 border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0 text-[9px] font-semibold text-emerald-700 dark:text-emerald-300"
+              className="h-[24px] shrink-0 rounded-full border-transparent bg-[#e8f6ef] px-[10px] text-[12px] font-bold text-[#146b43] dark:bg-emerald-950/60 dark:text-emerald-300"
             >
               Within Target
             </Badge>
@@ -215,14 +200,14 @@ export const QueueCard: React.FC<QueueCardProps> = ({
         </div>
 
         {/* Staff Attribution Footer */}
-        <div className="flex items-center justify-between pt-0.5 text-[10px] text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 text-[12px] text-[#5b6678] dark:text-muted-foreground">
           <div className="flex items-center gap-1 truncate">
             {isInProgress ? (
               <>
-                <UserCheck className="size-3 shrink-0 text-blue-500" />
+                <UserCheck className="size-4 shrink-0 text-[#1f5fd6]" />
                 <span className="truncate">
                   Serving:{" "}
-                  <strong className="text-foreground">
+                  <strong className="text-[#1b2433] dark:text-foreground">
                     {visit.servedBy?.name || "Worker"}
                   </strong>
                   {visit.takenOverBy && (
@@ -235,10 +220,10 @@ export const QueueCard: React.FC<QueueCardProps> = ({
               </>
             ) : isCompleted ? (
               <>
-                <CheckCircle2 className="size-3 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="size-4 shrink-0 text-[#146b43] dark:text-emerald-300" />
                 <span className="truncate">
                   Served by:{" "}
-                  <strong className="text-foreground">
+                  <strong className="text-[#1b2433] dark:text-foreground">
                     {visit.servedBy?.name ||
                       visit.completedBy?.name ||
                       "Worker"}
@@ -247,10 +232,10 @@ export const QueueCard: React.FC<QueueCardProps> = ({
               </>
             ) : (
               <>
-                <User className="size-3 shrink-0 text-muted-foreground" />
+                <User className="size-4 shrink-0" />
                 <span className="truncate">
                   Received by:{" "}
-                  <strong className="text-foreground">
+                  <strong className="text-[#1b2433] dark:text-foreground">
                     {visit.receivedBy?.name || "Desk"}
                   </strong>
                 </span>
@@ -258,7 +243,7 @@ export const QueueCard: React.FC<QueueCardProps> = ({
             )}
           </div>
 
-          <span className="shrink-0 font-mono text-[10px]">
+          <span className="shrink-0 font-mono text-[12px]">
             {new Date(visit.arrivedAt).toLocaleTimeString([], {
               hour: "2-digit",
               minute: "2-digit",
@@ -267,29 +252,29 @@ export const QueueCard: React.FC<QueueCardProps> = ({
         </div>
 
         {/* Interactive Action Buttons */}
-        <div className="flex items-center justify-between gap-1 border-t border-border/40 pt-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-[8px] border-t border-[#e4e9f2] pt-[10px] dark:border-border">
           {onViewEncounter && (
             <Button
               size="sm"
               variant="ghost"
               onClick={() => onViewEncounter(visit)}
-              className="h-6 gap-1 px-1.5 text-[10px] text-muted-foreground hover:text-foreground"
+              className="h-[36px] cursor-pointer gap-[6px] rounded-full border border-[#cfd7e4] bg-white px-[14px] text-[13px] font-semibold text-[#0c2a5b] hover:bg-[#f4f7fc] disabled:cursor-not-allowed disabled:opacity-50 dark:border-border dark:bg-card dark:text-foreground"
             >
-              <ExternalLink className="size-3" />
+              <ExternalLink className="size-4" />
               Encounter
             </Button>
           )}
 
           {canManage && (
-            <div className="ml-auto flex items-center gap-1">
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-[8px]">
               {(isWaiting || (isInProgress && !lockedBy)) && onCancel && (
                 <Button
                   size="sm"
                   variant="ghost"
                   onClick={() => onCancel(visit)}
-                  className="h-6 gap-1 px-1.5 text-[10px] text-destructive hover:bg-destructive/10"
+                  className="h-[36px] cursor-pointer gap-[6px] rounded-full px-[12px] text-[13px] font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive"
                 >
-                  <Ban className="size-3" />
+                  <Ban className="size-4" />
                   Cancel
                 </Button>
               )}
@@ -300,9 +285,9 @@ export const QueueCard: React.FC<QueueCardProps> = ({
                   onClick={() => onStart(visit)}
                   disabled={busyHint !== null}
                   title={busyHint ?? undefined}
-                  className="h-6 gap-1 bg-blue-600 px-2 text-[10px] font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-[36px] cursor-pointer gap-[6px] rounded-full bg-[#1f5fd6] px-[16px] text-[13px] font-semibold text-white shadow-[0px_6px_7px_rgba(31,95,214,0.25)] hover:bg-[#1950b8] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <Play className="size-2.5" />
+                  <Play className="size-4" />
                   Start
                 </Button>
               )}
@@ -311,9 +296,9 @@ export const QueueCard: React.FC<QueueCardProps> = ({
                 <Button
                   size="sm"
                   onClick={() => onComplete(visit)}
-                  className="h-6 gap-1 bg-emerald-600 px-2 text-[10px] font-bold text-white hover:bg-emerald-700"
+                  className="h-[36px] cursor-pointer gap-[6px] rounded-full bg-[#1f5fd6] px-[16px] text-[13px] font-semibold text-white shadow-[0px_6px_7px_rgba(31,95,214,0.25)] hover:bg-[#1950b8] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <CheckCircle2 className="size-3" />
+                  <CheckCircle2 className="size-4" />
                   Complete
                 </Button>
               )}
@@ -325,9 +310,9 @@ export const QueueCard: React.FC<QueueCardProps> = ({
                   onClick={() => onTakeOver(visit)}
                   disabled={busyHint !== null}
                   title={busyHint ?? undefined}
-                  className="h-6 gap-1 px-2 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-[36px] cursor-pointer gap-[6px] rounded-full border border-[#cfd7e4] bg-white px-[14px] text-[13px] font-semibold text-[#0c2a5b] hover:bg-[#f4f7fc] disabled:cursor-not-allowed disabled:opacity-50 dark:border-border dark:bg-card dark:text-foreground"
                 >
-                  <UserCog className="size-3" />
+                  <UserCog className="size-4" />
                   Take Over
                 </Button>
               )}
@@ -336,9 +321,9 @@ export const QueueCard: React.FC<QueueCardProps> = ({
                 (visit.darEntryId !== null ? (
                   <Badge
                     variant="outline"
-                    className="h-5 gap-1 border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0 text-[9px] font-semibold text-emerald-700 dark:text-emerald-300"
+                    className="h-[24px] gap-1 rounded-full border-transparent bg-[#e8f6ef] px-[10px] text-[12px] font-bold text-[#146b43] dark:bg-emerald-950/60 dark:text-emerald-300"
                   >
-                    <FileCheck className="size-2.5" />
+                    <FileCheck className="size-4" />
                     In DAR
                   </Badge>
                 ) : (
@@ -347,9 +332,9 @@ export const QueueCard: React.FC<QueueCardProps> = ({
                       size="sm"
                       variant="outline"
                       onClick={() => onAddToDar(visit)}
-                      className="h-6 gap-1 px-2 text-[10px] font-bold"
+                      className="h-[36px] cursor-pointer gap-[6px] rounded-full border border-[#cfd7e4] bg-white px-[14px] text-[13px] font-semibold text-[#0c2a5b] hover:bg-[#f4f7fc] disabled:cursor-not-allowed disabled:opacity-50 dark:border-border dark:bg-card dark:text-foreground"
                     >
-                      <FileCheck className="size-3" />
+                      <FileCheck className="size-4" />
                       Add to DAR
                     </Button>
                   )
