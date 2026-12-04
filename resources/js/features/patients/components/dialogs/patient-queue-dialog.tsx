@@ -200,9 +200,12 @@ export const PatientQueueDialog: React.FC<PatientQueueDialogProps> = ({
     latestAnnexB,
   ])
 
+  // Everything chosen belongs to the patient it was chosen for.
   const handleSelectPatient = (next: QueueablePatient | null) => {
     setPickedPatient(next)
     setSelectedEncounterId(null)
+    setSelectedPurpose("Intake")
+    setRemarks("")
     setError(null)
   }
 
