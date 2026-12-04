@@ -19,23 +19,23 @@ export interface KpiCardData {
 
 const ICON_CONFIG = {
   person_add: {
-    bg: "bg-[#e0f5f8] text-[#0a6b78]",
+    bg: "bg-[#e0f5f8] text-[#0a6b78] dark:bg-cyan-950/60 dark:text-cyan-300",
     Icon: UserPlus,
   },
   pending_actions: {
-    bg: "bg-[#edf3fe] text-[#1f5fd6]",
+    bg: "bg-[#edf3fe] text-[#1f5fd6] dark:bg-blue-950/60 dark:text-blue-300",
     Icon: Clock3,
   },
   hourglass: {
-    bg: "bg-[#fff5e0] text-[#8a5300]",
+    bg: "bg-[#fff5e0] text-[#8a5300] dark:bg-amber-950/60 dark:text-amber-300",
     Icon: Hourglass,
   },
   revision: {
-    bg: "bg-[#fdedef] text-[#a51d30]",
+    bg: "bg-[#fdedef] text-[#a51d30] dark:bg-rose-950/60 dark:text-rose-300",
     Icon: AlertCircle,
   },
   timer: {
-    bg: "bg-[#edf3fe] text-[#1f5fd6]",
+    bg: "bg-[#edf3fe] text-[#1f5fd6] dark:bg-blue-950/60 dark:text-blue-300",
     Icon: Timer,
   },
 }
@@ -48,10 +48,10 @@ const XL_COLUMNS: Record<number, string> = {
 }
 
 const SUB_CARD_BG = {
-  teal: "bg-[#e0f5f8] text-[#0a6b78]",
-  blue: "bg-[#edf3fe] text-[#1f5fd6]",
-  amber: "bg-[#fff5e0] text-[#8a5300]",
-  rose: "bg-[#fdedef] text-[#a51d30]",
+  teal: "bg-[#e0f5f8] text-[#0a6b78] dark:bg-cyan-950/40 dark:text-cyan-300",
+  blue: "bg-[#edf3fe] text-[#1f5fd6] dark:bg-blue-950/40 dark:text-blue-300",
+  amber: "bg-[#fff5e0] text-[#8a5300] dark:bg-amber-950/40 dark:text-amber-300",
+  rose: "bg-[#fdedef] text-[#a51d30] dark:bg-rose-950/40 dark:text-rose-300",
 }
 
 interface DashboardKpiStripProps {
@@ -110,7 +110,7 @@ export const DashboardKpiStrip: React.FC<DashboardKpiStripProps> = ({
     <section
       data-node-id="144:1486"
       className={cn(
-        "grid w-full grid-cols-1 overflow-hidden rounded-[16px] border border-[#e4e9f2] bg-white font-[Plus_Jakarta_Sans,sans-serif] shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)]",
+        "grid w-full grid-cols-1 overflow-hidden rounded-[16px] border border-[#e4e9f2] bg-white font-[Plus_Jakarta_Sans,sans-serif] shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] dark:border-border dark:bg-card dark:shadow-none",
         cards.length > 1 && "sm:grid-cols-2",
         XL_COLUMNS[cards.length] ?? "xl:grid-cols-4"
       )}
@@ -124,14 +124,17 @@ export const DashboardKpiStrip: React.FC<DashboardKpiStripProps> = ({
             key={col.title}
             className={cn(
               "flex flex-col gap-[14px] px-[24px] py-[22px]",
-              index > 0 && "border-t border-[#e4e9f2] sm:border-t-0",
-              index % 2 === 1 && "sm:border-l sm:border-[#e4e9f2]",
-              index > 0 && "xl:border-l xl:border-[#e4e9f2]"
+              index > 0 &&
+                "border-t border-[#e4e9f2] sm:border-t-0 dark:border-border",
+              index % 2 === 1 &&
+                "sm:border-l sm:border-[#e4e9f2] dark:sm:border-border",
+              index > 0 &&
+                "xl:border-l xl:border-[#e4e9f2] dark:xl:border-border"
             )}
           >
             {/* Header: Title + Icon */}
             <div className="flex items-center justify-between">
-              <span className="text-[14px] font-semibold text-[#5b6678]">
+              <span className="text-[14px] font-semibold text-[#5b6678] dark:text-muted-foreground">
                 {col.title}
               </span>
               <div
@@ -146,10 +149,10 @@ export const DashboardKpiStrip: React.FC<DashboardKpiStripProps> = ({
 
             {/* Value + Note */}
             <div className="flex items-baseline gap-[10px]">
-              <span className="text-[36px] leading-[36px] font-bold tracking-[-1px] text-[#0c2a5b]">
+              <span className="text-[36px] leading-[36px] font-bold tracking-[-1px] text-[#0c2a5b] dark:text-foreground">
                 {col.value}
               </span>
-              <span className="text-[13px] font-normal text-[#5b6678]">
+              <span className="text-[13px] font-normal text-[#5b6678] dark:text-muted-foreground">
                 {col.note}
               </span>
             </div>
@@ -167,7 +170,7 @@ export const DashboardKpiStrip: React.FC<DashboardKpiStripProps> = ({
                   <span className="w-full truncate text-[12px] leading-normal font-semibold">
                     {sub.label}
                   </span>
-                  <span className="text-[18px] leading-normal font-bold text-[#0c2a5b]">
+                  <span className="text-[18px] leading-normal font-bold text-[#0c2a5b] dark:text-foreground">
                     {sub.value}
                   </span>
                 </div>

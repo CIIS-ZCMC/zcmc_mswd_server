@@ -39,6 +39,7 @@ interface PsgcCityComboboxProps {
   disabled?: boolean
   invalid?: boolean
   placeholder?: string
+  inputClassName?: string
 }
 
 /**
@@ -53,6 +54,7 @@ function PsgcCityCombobox({
   disabled,
   invalid,
   placeholder = "Search city or municipality",
+  inputClassName,
 }: PsgcCityComboboxProps) {
   const [input, setInput] = useState("")
   const search = useDebounced(input.trim(), SEARCH_DEBOUNCE_MS)
@@ -102,6 +104,7 @@ function PsgcCityCombobox({
         aria-invalid={invalid || undefined}
         showClear={cityCode !== null}
         autoComplete="off"
+        className={inputClassName}
       />
       <ComboboxContent>
         <ComboboxEmpty>
@@ -133,6 +136,7 @@ interface PsgcBarangayComboboxProps {
   onChange: (barangay: PsgcBarangay | null) => void
   disabled?: boolean
   invalid?: boolean
+  inputClassName?: string
 }
 
 /** Picker for one of the chosen city's barangays; the list is small, so the browser filters it. */
@@ -143,6 +147,7 @@ function PsgcBarangayCombobox({
   onChange,
   disabled,
   invalid,
+  inputClassName,
 }: PsgcBarangayComboboxProps) {
   const { data: barangays = [], isLoading } = usePsgcBarangays(cityCode)
 
@@ -167,6 +172,7 @@ function PsgcBarangayCombobox({
         aria-invalid={invalid || undefined}
         showClear={barangayCode !== null}
         autoComplete="off"
+        className={inputClassName}
       />
       <ComboboxContent>
         <ComboboxEmpty>
@@ -198,6 +204,8 @@ interface PsgcAddressFieldsProps {
   required?: boolean
   lineLabel?: string
   linePlaceholder?: string
+  /** Control sizing: "md" uses h-10 text-sm controls for medium-density modals. */
+  controlSize?: "default" | "md"
 }
 
 /**
@@ -214,12 +222,20 @@ export function PsgcAddressFields({
   required,
   lineLabel = "House no., street, purok",
   linePlaceholder = "e.g. 123 Rizal St., Purok 2",
+  controlSize = "default",
 }: PsgcAddressFieldsProps) {
   const uid = useId()
   const lineId = `${uid}-line`
   const cityId = `${uid}-city`
   const barangayId = `${uid}-barangay`
   const star = required ? " *" : ""
+  const isMd = controlSize === "md"
+  const lineInputClass = isMd
+    ? "h-9 rounded-lg px-3 text-[13px] md:text-[13px] font-medium"
+    : undefined
+  const comboboxClass = isMd
+    ? "h-9 rounded-lg [&_[data-slot=input-group-control]]:h-9 [&_[data-slot=input-group-control]]:text-[13px] [&_[data-slot=input-group-control]]:md:text-[13px] [&_[data-slot=input-group-control]]:font-medium"
+    : undefined
 
   return (
     <div className="flex flex-col gap-2.5" data-slot="psgc-address-fields">
@@ -227,12 +243,20 @@ export function PsgcAddressFields({
 
       {legacyText && value.cityCode === null && (
         <p className="rounded-md bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-700 dark:text-amber-400">
-          Not matched to PSGC: “{legacyText}”. Pick the area below to replace it.
+          Not matched to PSGC: “{legacyText}”. Pick the area below to replace
+          it.
         </p>
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={lineId} className="text-xs text-muted-foreground">
+        <Label
+          htmlFor={lineId}
+          className={
+            isMd
+              ? "text-xs font-medium text-muted-foreground"
+              : "text-xs text-muted-foreground"
+          }
+        >
           {lineLabel}
         </Label>
         <Input
@@ -241,14 +265,24 @@ export function PsgcAddressFields({
           placeholder={linePlaceholder}
           maxLength={255}
           disabled={disabled}
+          className={lineInputClass}
           onChange={(e) => onChange({ ...value, line: e.target.value })}
         />
-        {errors?.line && <p className="text-xs text-destructive">{errors.line}</p>}
+        {errors?.line && (
+          <p className="text-xs text-destructive">{errors.line}</p>
+        )}
       </div>
 
       <div className="grid gap-2.5 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={cityId} className="text-xs text-muted-foreground">
+          <Label
+            htmlFor={cityId}
+            className={
+              isMd
+                ? "text-xs font-medium text-muted-foreground"
+                : "text-xs text-muted-foreground"
+            }
+          >
             City / Municipality{star}
           </Label>
           <PsgcCityCombobox
@@ -256,6 +290,7 @@ export function PsgcAddressFields({
             cityCode={value.cityCode}
             disabled={disabled}
             invalid={!!errors?.city}
+            inputClassName={comboboxClass}
             onChange={(city) =>
               onChange({
                 ...value,
@@ -265,11 +300,20 @@ export function PsgcAddressFields({
               })
             }
           />
-          {errors?.city && <p className="text-xs text-destructive">{errors.city}</p>}
+          {errors?.city && (
+            <p className="text-xs text-destructive">{errors.city}</p>
+          )}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={barangayId} className="text-xs text-muted-foreground">
+          <Label
+            htmlFor={barangayId}
+            className={
+              isMd
+                ? "text-xs font-medium text-muted-foreground"
+                : "text-xs text-muted-foreground"
+            }
+          >
             Barangay{star}
           </Label>
           <PsgcBarangayCombobox
@@ -278,6 +322,7 @@ export function PsgcAddressFields({
             barangayCode={value.barangayCode}
             disabled={disabled}
             invalid={!!errors?.barangay}
+            inputClassName={comboboxClass}
             onChange={(barangay) =>
               onChange({ ...value, barangayCode: barangay?.code ?? null })
             }
@@ -314,7 +359,8 @@ export function PsgcCityPicker({
     <div className="flex flex-col gap-1.5">
       {legacyText && value === null && (
         <p className="rounded-md bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-700 dark:text-amber-400">
-          Not matched to PSGC: “{legacyText}”. Pick the city or municipality to replace it.
+          Not matched to PSGC: “{legacyText}”. Pick the city or municipality to
+          replace it.
         </p>
       )}
       <PsgcCityCombobox

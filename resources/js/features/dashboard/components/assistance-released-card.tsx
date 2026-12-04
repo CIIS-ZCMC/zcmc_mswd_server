@@ -123,15 +123,15 @@ export const AssistanceReleasedCard: React.FC<AssistanceReleasedCardProps> = ({
   return (
     <div
       data-node-id="144:1617"
-      className="flex w-full flex-col gap-[8px] rounded-[16px] border border-[#e4e9f2] bg-white p-[24px] shadow-[0px_1px_2px_0px_rgba(12,42,91,0.04),0px_2px_6px_0px_rgba(12,42,91,0.05)]"
+      className="flex w-full flex-col gap-[8px] rounded-[16px] border border-[#e4e9f2] bg-white p-[24px] shadow-[0px_1px_2px_0px_rgba(12,42,91,0.04),0px_2px_6px_0px_rgba(12,42,91,0.05)] dark:border-border dark:bg-card dark:shadow-none"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-[12px]">
         <div className="flex flex-col gap-[2px]">
-          <h2 className="text-[16px] leading-normal font-bold text-[#0c2a5b]">
+          <h2 className="text-[16px] leading-normal font-bold text-[#0c2a5b] dark:text-foreground">
             Assistance released
           </h2>
-          <p className="text-[12px] leading-normal font-normal text-[#5b6678]">
+          <p className="text-[12px] leading-normal font-normal text-[#5b6678] dark:text-muted-foreground">
             Working days · by guarantor
           </p>
         </div>
@@ -143,16 +143,16 @@ export const AssistanceReleasedCard: React.FC<AssistanceReleasedCardProps> = ({
               prev === "this_week" ? "last_week" : "this_week"
             )
           }
-          className="flex h-[32px] shrink-0 cursor-pointer items-center gap-[4px] rounded-full border border-[#e4e9f2] bg-white px-[13px] text-[12px] leading-normal font-semibold text-[#0c2a5b] transition-colors hover:bg-[#f4f7fc]"
+          className="flex h-[32px] shrink-0 cursor-pointer items-center gap-[4px] rounded-full border border-[#e4e9f2] bg-white px-[13px] text-[12px] leading-normal font-semibold text-[#0c2a5b] transition-colors hover:bg-[#f4f7fc] dark:border-border dark:bg-muted dark:text-foreground dark:hover:bg-accent"
         >
           <span>{period === "this_week" ? "This week" : "Last week"}</span>
-          <ChevronDown className="size-[16px] text-[#0c2a5b]" />
+          <ChevronDown className="size-[16px] text-[#0c2a5b] dark:text-foreground" />
         </button>
       </div>
 
       {/* Total Amount */}
       <div className="pt-[4px]">
-        <span className="text-[28px] leading-tight font-bold tracking-[-0.6px] text-[#0c2a5b]">
+        <span className="text-[28px] leading-tight font-bold tracking-[-0.6px] text-[#0c2a5b] dark:text-foreground">
           {isLoading ? "…" : peso.format(totals?.total ?? 0)}
         </span>
       </div>
@@ -165,27 +165,27 @@ export const AssistanceReleasedCard: React.FC<AssistanceReleasedCardProps> = ({
               className="size-[10px] shrink-0 rounded-[3px]"
               style={{ backgroundColor: item.color }}
             />
-            <span className="text-[12px] leading-normal font-medium text-[#5b6678]">
+            <span className="text-[12px] leading-normal font-medium text-[#5b6678] dark:text-muted-foreground">
               {item.name}
             </span>
           </div>
         ))}
         {!isLoading && legend.length === 0 && (
-          <span className="text-[12px] text-[#8a94a6]">
+          <span className="text-[12px] text-[#8a94a6] dark:text-muted-foreground">
             Nothing released in this period.
           </span>
         )}
       </div>
 
       {/* Bar Chart Area */}
-      <div className="flex h-[223px] items-end gap-[16px] border-b border-[#e4e9f2] pt-[8px] pb-[5px]">
+      <div className="flex h-[223px] items-end gap-[16px] border-b border-[#e4e9f2] pt-[8px] pb-[5px] dark:border-border">
         {bars.map((bar) => (
           <div
             key={bar.key}
             className="flex h-full flex-1 flex-col items-center justify-end gap-[6px]"
           >
             {/* Amount label on top */}
-            <span className="text-[11px] leading-normal font-semibold whitespace-nowrap text-[#5b6678]">
+            <span className="text-[11px] leading-normal font-semibold whitespace-nowrap text-[#5b6678] dark:text-muted-foreground">
               {bar.amountLabel}
             </span>
 
@@ -217,8 +217,8 @@ export const AssistanceReleasedCard: React.FC<AssistanceReleasedCardProps> = ({
             <span
               className={`text-[12px] leading-normal whitespace-nowrap ${
                 bar.isToday
-                  ? "font-bold text-[#1f5fd6]"
-                  : "font-medium text-[#5b6678]"
+                  ? "font-bold text-[#1f5fd6] dark:text-primary"
+                  : "font-medium text-[#5b6678] dark:text-muted-foreground"
               }`}
             >
               {bar.dayLabel}

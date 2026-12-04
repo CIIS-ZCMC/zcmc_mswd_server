@@ -103,13 +103,13 @@ export const LibraryPage: React.FC = () => {
   return (
     <div className="flex h-full flex-col overflow-hidden bg-background">
       {/* Top Header */}
-      <div className="border-b border-border/80 bg-card/70 px-6 py-5">
-        <div className="flex items-center gap-4">
-          <div className="flex size-12 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary shadow-xs">
-            <BookOpen className="size-6" />
+      <div className="border-b border-border/80 bg-card/70 px-6 py-4">
+        <div className="flex items-center gap-3.5">
+          <div className="flex size-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary shadow-xs">
+            <BookOpen className="size-5" />
           </div>
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground">
+            <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground">
               Library Settings
             </h1>
             <p className="mt-0.5 text-sm text-muted-foreground">
@@ -121,14 +121,14 @@ export const LibraryPage: React.FC = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 space-y-6 overflow-y-auto p-6">
+      <div className="flex-1 space-y-4 overflow-y-auto p-6">
         <Tabs
           value={activeTab}
           onValueChange={(v) => setActiveTab(v as LibraryTabKey)}
-          className="space-y-6"
+          className="space-y-4"
         >
           {/* Tabs Navigation */}
-          <TabsList className="h-auto flex-wrap gap-1.5 rounded-xl border border-border/70 bg-muted/40 p-1.5">
+          <TabsList className="h-auto flex-wrap gap-1 rounded-xl border border-border/70 bg-muted/40 p-1">
             {LIBRARY_TABS.map((tab) => {
               const TabIcon = tab.icon
               const count = getTabCount(tab.key)
@@ -136,7 +136,7 @@ export const LibraryPage: React.FC = () => {
                 <TabsTrigger
                   key={tab.key}
                   value={tab.key}
-                  className="gap-2.5 rounded-lg px-4 py-2.5 text-sm font-bold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs"
+                  className="gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs"
                 >
                   <TabIcon className="size-4" />
                   {tab.label} ({count})
@@ -150,12 +150,12 @@ export const LibraryPage: React.FC = () => {
             value="guarantors"
             className="mt-0 space-y-4 focus-visible:outline-hidden"
           >
-            <Alert className="border-primary/20 bg-primary/5 text-foreground">
-              <Info className="size-5 text-primary" />
-              <AlertTitle className="text-sm font-bold">
+            <Alert className="border-primary/20 bg-primary/5 py-3 text-foreground">
+              <Info className="size-4 text-primary" />
+              <AlertTitle className="text-sm font-semibold">
                 About Guarantors
               </AlertTitle>
-              <AlertDescription className="mt-0.5 text-xs text-muted-foreground">
+              <AlertDescription className="mt-0.5 text-sm text-muted-foreground">
                 External partner agencies (e.g. MAIFIP, PCSO, DSWD, PhilHealth)
                 that provide financial guarantees and hospital bill assistance.
               </AlertDescription>
@@ -195,12 +195,12 @@ export const LibraryPage: React.FC = () => {
             value="assistance-types"
             className="mt-0 space-y-4 focus-visible:outline-hidden"
           >
-            <Alert className="border-primary/20 bg-primary/5 text-foreground">
-              <Info className="size-5 text-primary" />
-              <AlertTitle className="text-sm font-bold">
+            <Alert className="border-primary/20 bg-primary/5 py-3 text-foreground">
+              <Info className="size-4 text-primary" />
+              <AlertTitle className="text-sm font-semibold">
                 About Types of Assistance
               </AlertTitle>
-              <AlertDescription className="mt-0.5 text-xs text-muted-foreground">
+              <AlertDescription className="mt-0.5 text-sm text-muted-foreground">
                 Assistance line item types (Medicines, Hospital Bills,
                 Laboratory / Diagnostics, Medical Supplies / Devices) used
                 across patient assistance records and guarantee breakdowns.
@@ -245,12 +245,12 @@ export const LibraryPage: React.FC = () => {
             value="mode-of-assistance"
             className="mt-0 space-y-4 focus-visible:outline-hidden"
           >
-            <Alert className="border-primary/20 bg-primary/5 text-foreground">
-              <Info className="size-5 text-primary" />
-              <AlertTitle className="text-sm font-bold">
+            <Alert className="border-primary/20 bg-primary/5 py-3 text-foreground">
+              <Info className="size-4 text-primary" />
+              <AlertTitle className="text-sm font-semibold">
                 About Modes of Assistance
               </AlertTitle>
-              <AlertDescription className="mt-0.5 text-xs text-muted-foreground">
+              <AlertDescription className="mt-0.5 text-sm text-muted-foreground">
                 How assistance is given (e.g. Financial Assistance, Medical
                 Assistance, Counseling, Referral), chosen during the intake
                 assessment and on guarantee breakdown lines.
@@ -293,12 +293,12 @@ export const LibraryPage: React.FC = () => {
             value="fund-sources"
             className="mt-0 space-y-4 focus-visible:outline-hidden"
           >
-            <Alert className="border-primary/20 bg-primary/5 text-foreground">
-              <Info className="size-5 text-primary" />
-              <AlertTitle className="text-sm font-bold">
+            <Alert className="border-primary/20 bg-primary/5 py-3 text-foreground">
+              <Info className="size-4 text-primary" />
+              <AlertTitle className="text-sm font-semibold">
                 About Fund Sources
               </AlertTitle>
-              <AlertDescription className="mt-0.5 text-xs text-muted-foreground">
+              <AlertDescription className="mt-0.5 text-sm text-muted-foreground">
                 Official funding sources and breakdown allocations (MSWD, City
                 Mayor, Congressional, Senatorial, PCSO, Malasakit). Includes
                 specify requirements for flexible funds like
@@ -344,12 +344,12 @@ export const LibraryPage: React.FC = () => {
             value="document-types"
             className="mt-0 space-y-4 focus-visible:outline-hidden"
           >
-            <Alert className="border-primary/20 bg-primary/5 text-foreground">
-              <Info className="size-5 text-primary" />
-              <AlertTitle className="text-sm font-bold">
+            <Alert className="border-primary/20 bg-primary/5 py-3 text-foreground">
+              <Info className="size-4 text-primary" />
+              <AlertTitle className="text-sm font-semibold">
                 About Document Types
               </AlertTitle>
-              <AlertDescription className="mt-0.5 text-xs text-muted-foreground">
+              <AlertDescription className="mt-0.5 text-sm text-muted-foreground">
                 The kinds of patient document chosen when uploading to a
                 patient&apos;s Docs tab (Certificate of Indigency, Valid ID,
                 Medical Abstract). Retire a type instead of deleting it; files
@@ -391,12 +391,12 @@ export const LibraryPage: React.FC = () => {
             value="signatories"
             className="mt-0 space-y-4 focus-visible:outline-hidden"
           >
-            <Alert className="border-primary/20 bg-primary/5 text-foreground">
-              <Info className="size-5 text-primary" />
-              <AlertTitle className="text-sm font-bold">
+            <Alert className="border-primary/20 bg-primary/5 py-3 text-foreground">
+              <Info className="size-4 text-primary" />
+              <AlertTitle className="text-sm font-semibold">
                 About Signatories
               </AlertTitle>
-              <AlertDescription className="mt-0.5 text-xs text-muted-foreground">
+              <AlertDescription className="mt-0.5 text-sm text-muted-foreground">
                 Officers whose name and title print on MSWD forms, such as the
                 approver on the DOH-MAIFIP Acknowledgement Slip. When an officer
                 changes, deactivate the outgoing one and add or activate the new
@@ -412,12 +412,12 @@ export const LibraryPage: React.FC = () => {
             value="turnaround-targets"
             className="mt-0 space-y-4 focus-visible:outline-hidden"
           >
-            <Alert className="border-primary/20 bg-primary/5 text-foreground">
-              <Info className="size-5 text-primary" />
-              <AlertTitle className="text-sm font-bold">
+            <Alert className="border-primary/20 bg-primary/5 py-3 text-foreground">
+              <Info className="size-4 text-primary" />
+              <AlertTitle className="text-sm font-semibold">
                 About Turnaround Targets
               </AlertTitle>
-              <AlertDescription className="mt-0.5 text-xs text-muted-foreground">
+              <AlertDescription className="mt-0.5 text-sm text-muted-foreground">
                 Citizen&apos;s Charter standard timing thresholds for MSWD
                 service delivery. Visits that exceed these targets are flagged
                 on the queue board and in performance compliance reports.

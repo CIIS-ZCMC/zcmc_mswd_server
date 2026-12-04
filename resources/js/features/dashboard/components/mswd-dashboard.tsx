@@ -12,8 +12,8 @@ import { useTurnaroundReport } from "@/features/reports/hooks/use-turnaround-rep
 import { ServingBar } from "@/features/queue/components/serving-bar"
 import { useGuaranteeTotals } from "../hooks/use-dashboard"
 import { toDateKey, workingDays } from "../lib/week"
+import { Header } from "@/components/layout/header"
 import { DashboardSidebar } from "./dashboard-sidebar"
-import { DashboardHeader } from "./dashboard-header"
 import {
   DashboardKpiStrip,
   type KpiCardData,
@@ -257,7 +257,7 @@ export const MswdDashboard: React.FC = () => {
   return (
     <div
       data-node-id="144:1428"
-      className="flex h-screen w-full overflow-hidden bg-[#f4f7fc] font-sans text-[#0c2a5b]"
+      className="flex h-screen w-full overflow-hidden bg-[#f4f7fc] font-sans text-[#0c2a5b] transition-colors duration-200 dark:bg-background dark:text-foreground"
     >
       {/* Left Navigation Sidebar */}
       <DashboardSidebar />
@@ -265,7 +265,7 @@ export const MswdDashboard: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top Header */}
-        <DashboardHeader
+        <Header
           onOpenSearch={() => {
             if (canViewPatients) {
               setIsSearchDialogOpen(true)
@@ -290,10 +290,10 @@ export const MswdDashboard: React.FC = () => {
               className="flex flex-wrap items-end justify-between gap-4"
             >
               <div className="flex flex-col gap-[4px]">
-                <h1 className="text-[30px] leading-[36px] font-bold tracking-[-0.6px] text-[#0c2a5b]">
+                <h1 className="text-[30px] leading-[36px] font-bold tracking-[-0.6px] text-[#0c2a5b] dark:text-foreground">
                   Welcome back, {firstName}
                 </h1>
-                <p className="text-[14px] leading-normal font-normal text-[#5b6678]">
+                <p className="text-[14px] leading-normal font-normal text-[#5b6678] dark:text-muted-foreground">
                   {summaryLine || "Here is your day at a glance."}
                 </p>
               </div>
@@ -302,7 +302,7 @@ export const MswdDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsSearchDialogOpen(true)}
-                  className="flex h-[44px] shrink-0 cursor-pointer items-center gap-[8px] rounded-full bg-[#1f5fd6] px-[20px] text-[13.5px] font-semibold text-white shadow-[0px_8px_9px_-6px_rgba(31,95,214,0.28)] transition-colors hover:bg-[#1950b8]"
+                  className="flex h-[44px] shrink-0 cursor-pointer items-center gap-[8px] rounded-full bg-[#1f5fd6] px-[20px] text-[13.5px] font-semibold text-white shadow-[0px_8px_9px_-6px_rgba(31,95,214,0.28)] transition-colors hover:bg-[#1950b8] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
                 >
                   <Plus className="size-[18px] stroke-[2.5]" />
                   <span>New intake</span>

@@ -236,10 +236,10 @@ export const TurnaroundTargetsPanel: React.FC<TurnaroundTargetsPanelProps> = ({
         open={Boolean(editingTarget)}
         onOpenChange={(open) => !open && handleClose()}
       >
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-              <Timer className="size-5 text-primary" />
+        <DialogContent className="max-w-md p-5">
+          <DialogHeader className="space-y-1 border-b border-border/60 pb-2.5">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold tracking-tight text-foreground">
+              <Timer className="size-4.5 text-primary" />
               Edit Target: {editingTarget?.label}
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
@@ -247,15 +247,18 @@ export const TurnaroundTargetsPanel: React.FC<TurnaroundTargetsPanelProps> = ({
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSave} className="space-y-5 pt-2">
+          <form onSubmit={handleSave} className="space-y-3.5 pt-1">
             {errorMessage && (
-              <Alert variant="destructive" className="py-2.5 text-xs">
+              <Alert variant="destructive" className="py-2 text-[13px]">
                 <AlertDescription>{errorMessage}</AlertDescription>
               </Alert>
             )}
 
-            <div className="space-y-2">
-              <Label htmlFor="minutes" className="text-xs font-semibold">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="minutes"
+                className="text-[13px] font-semibold text-foreground"
+              >
                 Target Duration (whole minutes)
               </Label>
               <div className="relative">
@@ -268,14 +271,14 @@ export const TurnaroundTargetsPanel: React.FC<TurnaroundTargetsPanelProps> = ({
                   onChange={(e) =>
                     setMinutes(parseInt(e.target.value, 10) || 0)
                   }
-                  className="pr-16 font-mono text-sm"
+                  className="h-9 rounded-lg pr-16 pl-3 font-mono text-[13px] font-medium md:text-[13px]"
                   required
                 />
                 <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs text-muted-foreground">
                   minutes
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Equivalent to:{" "}
                 <span className="font-semibold text-foreground">
                   {formatMinutes(minutes || 0)}
@@ -285,12 +288,15 @@ export const TurnaroundTargetsPanel: React.FC<TurnaroundTargetsPanelProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg border border-border/80 bg-muted/20 p-3">
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-border/80 bg-muted/20 p-3">
               <div className="space-y-0.5">
-                <Label htmlFor="isActive" className="text-xs font-semibold">
+                <Label
+                  htmlFor="isActive"
+                  className="cursor-pointer text-[13px] font-semibold text-foreground"
+                >
                   Active Benchmark
                 </Label>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   When active, visits and reports measure compliance against
                   this target.
                 </p>
@@ -302,21 +308,20 @@ export const TurnaroundTargetsPanel: React.FC<TurnaroundTargetsPanelProps> = ({
               />
             </div>
 
-            <DialogFooter className="gap-2 sm:gap-0">
+            <DialogFooter className="gap-2 border-t border-border/60 pt-3">
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={handleClose}
                 disabled={updateMutation.isPending}
+                className="h-9 rounded-lg px-3.5 text-[13px] font-semibold"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                size="sm"
                 disabled={updateMutation.isPending}
-                className="gap-2"
+                className="h-9 gap-1.5 rounded-lg px-4 text-[13px] font-semibold shadow-xs"
               >
                 {updateMutation.isPending && (
                   <Loader2 className="size-3.5 animate-spin" />

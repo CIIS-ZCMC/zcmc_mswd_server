@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react"
+import React, { useEffect, useState } from "react"
 import { router, usePage } from "@inertiajs/react"
+import { Bell, BookOpen, Calendar, Moon, Search, Sun } from "lucide-react"
 import {
   Tooltip,
   TooltipContent,
@@ -8,8 +9,14 @@ import {
 import { useTheme } from "@/providers/theme-provider"
 import { usePermission } from "@/features/auth/hooks/use-permission"
 import { PatientSearchImportDialog } from "@/features/patients/components/dialogs/patient-search-import-dialog"
-import { Sun } from "lucide-react"
 import { cn } from "@/lib/utils"
+
+interface HeaderProps {
+  /** Optional external search handler (used by MswdDashboard which owns its own dialog). */
+  onOpenSearch?: () => void
+  /** Optional formatted date label; defaults to the current local date. */
+  dateLabel?: string
+}
 
 function formatCurrentHeaderDate(): string {
   const now = new Date()
@@ -21,16 +28,43 @@ function formatCurrentHeaderDate(): string {
   })
 }
 
-export const Header: React.FC = () => {
+export const Header: React.FC<HeaderProps> = ({ onOpenSearch, dateLabel }) => {
   const { theme, setTheme } = useTheme()
   const canManageLibrary = usePermission("library.manage")
   const canViewPatients = usePermission("patients.view")
   const [isSearchDialogOpen, setIsSearchDialogOpen] = useState(false)
+  const [resolvedDark, setResolvedDark] = useState(false)
   const pageObj = usePage()
   const pathname = pageObj.url.split("?")[0]
   const isLibraryRoute = pathname.startsWith("/library")
 
+  const managesOwnSearchDialog = onOpenSearch === undefined
+
   useEffect(() => {
+    const syncResolvedTheme = () => {
+      if (theme === "dark") {
+        setResolvedDark(true)
+      } else if (theme === "light") {
+        setResolvedDark(false)
+      } else {
+        setResolvedDark(
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+        )
+      }
+    }
+
+    syncResolvedTheme()
+
+    if (theme !== "system") return undefined
+
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
+    mediaQuery.addEventListener("change", syncResolvedTheme)
+    return () => mediaQuery.removeEventListener("change", syncResolvedTheme)
+  }, [theme])
+
+  useEffect(() => {
+    if (!managesOwnSearchDialog) return undefined
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault()
@@ -42,130 +76,133 @@ export const Header: React.FC = () => {
 
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [canViewPatients])
+  }, [canViewPatients, managesOwnSearchDialog])
+
+  const handleOpenSearch = () => {
+    if (!canViewPatients) return
+    if (onOpenSearch) {
+      onOpenSearch()
+    } else {
+      setIsSearchDialogOpen(true)
+    }
+  }
 
   const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark")
+    setTheme(resolvedDark ? "light" : "dark")
   }
+
+  const resolvedDateLabel = dateLabel ?? formatCurrentHeaderDate()
 
   return (
     <header
-      data-node-id="144:694"
-      className="flex shrink-0 items-center justify-between bg-[#f4f7fc] px-[28px] py-[15px] dark:bg-background"
+      data-node-id="144:1459"
+      className="flex h-[76px] w-full shrink-0 items-center justify-between gap-4 border-b border-[#e4e9f2] bg-[#f4f7fc] px-[24px] lg:px-[32px] dark:border-border dark:bg-background"
     >
-      {/* Left: Search or Import Patient + Live database pill */}
-      <div className="flex items-center gap-[10px]">
+      {/* Left: Search Pill */}
+      <div className="min-w-0 flex-1">
         {canViewPatients && (
-          <>
+          <div className="relative w-full max-w-[400px]">
             <button
               type="button"
-              onClick={() => setIsSearchDialogOpen(true)}
+              onClick={handleOpenSearch}
               data-node-id="144:695"
-              className="flex h-[44px] w-[260px] shrink-0 cursor-pointer items-center gap-[10px] rounded-full border border-[#e4e9f2] bg-white pr-[8px] pl-[16px] transition-colors hover:border-[#1f5fd6]/40 sm:w-[330px] dark:border-border dark:bg-card"
+              className="flex h-[44px] w-full cursor-pointer items-center gap-[10px] rounded-full border border-[#e4e9f2] bg-white pr-[72px] pl-[46px] text-left transition-colors hover:border-[#1f5fd6]/40 dark:border-border dark:bg-card dark:hover:border-primary/50"
             >
-              <span className="relative flex size-[20px] shrink-0 items-center justify-center">
-                <img
-                  alt=""
-                  className="block size-[20px] max-w-none"
-                  src="/images/patient-registry/user-search.svg"
-                />
-              </span>
-              <span className="min-w-0 flex-1 truncate text-left text-[14px] leading-normal font-normal text-[#5b6678] dark:text-muted-foreground">
-                Search or import patient
-              </span>
-              <span className="flex h-[26px] shrink-0 items-center rounded-[8px] border border-[#e4e9f2] bg-[#f4f7fc] px-[9px] text-[11px] leading-[22px] font-semibold text-[#5b6678] dark:border-border dark:bg-muted dark:text-muted-foreground">
-                Ctrl K
+              <span className="min-w-0 flex-1 truncate text-[14px] font-normal text-[#757575] dark:text-muted-foreground">
+                Search name, MSWD ID or PhilHealth no.
               </span>
             </button>
+            <Search className="pointer-events-none absolute top-1/2 left-[16px] size-[20px] -translate-y-1/2 text-[#5b6678] dark:text-muted-foreground" />
+            <span className="pointer-events-none absolute top-1/2 right-[10px] -translate-y-1/2 rounded-[8px] border border-[#e4e9f2] bg-[#f4f7fc] px-[9px] py-px text-[11px] font-semibold text-[#5b6678] dark:border-border dark:bg-muted dark:text-muted-foreground">
+              Ctrl K
+            </span>
 
-            <PatientSearchImportDialog
-              isOpen={isSearchDialogOpen}
-              onClose={() => setIsSearchDialogOpen(false)}
-            />
-          </>
+            {managesOwnSearchDialog && (
+              <PatientSearchImportDialog
+                isOpen={isSearchDialogOpen}
+                onClose={() => setIsSearchDialogOpen(false)}
+              />
+            )}
+          </div>
         )}
-
-        <div
-          data-node-id="144:703"
-          className="hidden h-[30px] shrink-0 items-center gap-[6px] rounded-full bg-[#e8f6ef] px-[12px] sm:flex dark:bg-emerald-950/60"
-        >
-          <span className="size-[7px] shrink-0 rounded-full bg-[#146b43] dark:bg-emerald-400" />
-          <span className="text-[12px] leading-normal font-bold text-[#146b43] whitespace-nowrap dark:text-emerald-300">
-            Live database
-          </span>
-        </div>
       </div>
 
-      {/* Right: Date pill + Theme toggle + User guide / Library */}
-      <div className="flex items-center gap-[10px]">
+      {/* Right Actions: Date pill, Notification bell, Theme toggle, Library Settings */}
+      <div className="flex shrink-0 items-center gap-[10px] sm:gap-[12px]">
+        {/* Date Pill */}
         <div
           data-node-id="144:706"
-          className="hidden h-[46px] shrink-0 items-center gap-[8px] rounded-full border border-[#e4e9f2] bg-white px-[17px] py-px md:flex dark:border-border dark:bg-card"
+          className="hidden h-[46px] items-center gap-[8px] rounded-full border border-[#e4e9f2] bg-white px-[17px] text-[13px] font-semibold text-[#0c2a5b] sm:flex dark:border-border dark:bg-card dark:text-foreground"
         >
-          <span className="relative flex size-[20px] shrink-0 items-center justify-center">
-            <img
-              alt=""
-              className="block size-[20px] max-w-none"
-              src="/images/patient-registry/calendar.svg"
-            />
-          </span>
-          <span className="text-[13px] leading-normal font-semibold text-[#0c2a5b] whitespace-nowrap dark:text-foreground">
-            {formatCurrentHeaderDate()}
-          </span>
+          <Calendar className="size-[18px] text-[#5b6678] dark:text-muted-foreground" />
+          <span className="whitespace-nowrap">{resolvedDateLabel}</span>
         </div>
 
+        {/* Notification Bell */}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                aria-label="Notifications"
+                className="relative flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#e4e9f2] bg-white text-[#0c2a5b] transition-colors hover:bg-black/5 dark:border-border dark:bg-card dark:text-foreground dark:hover:bg-accent"
+              />
+            }
+          >
+            <Bell className="size-[20px]" />
+            <span className="absolute top-[10px] right-[11px] size-[8px] rounded-full bg-[#d7263d] shadow-[0_0_0_2px_white] dark:shadow-[0_0_0_2px_var(--card)]" />
+          </TooltipTrigger>
+          <TooltipContent>Notifications</TooltipContent>
+        </Tooltip>
+
+        {/* Night / Light Mode Toggle */}
         <Tooltip>
           <TooltipTrigger
             render={
               <button
                 type="button"
                 onClick={toggleTheme}
+                aria-label={
+                  resolvedDark ? "Switch to light mode" : "Switch to dark mode"
+                }
                 data-node-id="144:711"
-                className="flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#e4e9f2] bg-white px-[6px] py-px transition-colors hover:bg-white/80 dark:border-border dark:bg-card"
+                className="flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#e4e9f2] bg-white text-[#0c2a5b] transition-colors hover:bg-black/5 dark:border-border dark:bg-card dark:text-foreground dark:hover:bg-accent"
               />
             }
           >
-            {theme === "dark" ? (
-              <Sun className="size-[21px] text-amber-400" />
+            {resolvedDark ? (
+              <Sun className="size-[20px] text-amber-400" />
             ) : (
-              <img
-                alt="Switch to dark theme"
-                className="block size-[21px] max-w-none"
-                src="/images/patient-registry/theme-moon.svg"
-              />
+              <Moon className="size-[20px]" />
             )}
           </TooltipTrigger>
-          <TooltipContent>Toggle Theme</TooltipContent>
-        </Tooltip>
-
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <button
-                type="button"
-                onClick={() => {
-                  if (canManageLibrary) {
-                    router.visit("/library")
-                  }
-                }}
-                data-node-id="144:714"
-                className={cn(
-                  "flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#e4e9f2] bg-white px-[6px] py-px transition-colors hover:bg-white/80 dark:border-border dark:bg-card",
-                  isLibraryRoute && "ring-2 ring-[#1f5fd6]"
-                )}
-              />
-            }
-          >
-            <img
-              alt="User guide & Library"
-              className="block size-[21px] max-w-none"
-              src="/images/patient-registry/user-guide.svg"
-            />
-          </TooltipTrigger>
           <TooltipContent>
-            {canManageLibrary ? "Library Settings" : "User Guide"}
+            {resolvedDark ? "Switch to Light Mode" : "Switch to Night Mode"}
           </TooltipContent>
         </Tooltip>
+
+        {/* Library Settings (Admin / Super Admin only) */}
+        {canManageLibrary && (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  onClick={() => router.visit("/library")}
+                  aria-label="Library Settings"
+                  data-node-id="144:714"
+                  className={cn(
+                    "flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#e4e9f2] bg-white text-[#0c2a5b] transition-colors hover:bg-black/5 dark:border-border dark:bg-card dark:text-foreground dark:hover:bg-accent",
+                    isLibraryRoute && "ring-2 ring-[#1f5fd6] dark:ring-primary"
+                  )}
+                />
+              }
+            >
+              <BookOpen className="size-[20px]" />
+            </TooltipTrigger>
+            <TooltipContent>Library Settings</TooltipContent>
+          </Tooltip>
+        )}
       </div>
     </header>
   )

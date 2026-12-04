@@ -26,9 +26,9 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   CheckCircle2,
-  Edit2,
   FilterX,
   Lock,
+  Pencil,
   Plus,
   Search,
   Trash2,
@@ -100,6 +100,8 @@ export const LookupTable: React.FC<LookupTableProps> = ({
   const [deletingItem, setDeletingItem] = useState<LookupTableItem | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isDeactivating, setIsDeactivating] = useState(false)
+
+  const TabIcon = tabConfig.icon
 
   const filteredItems = useMemo(() => {
     return items
@@ -229,23 +231,23 @@ export const LookupTable: React.FC<LookupTableProps> = ({
     <TooltipProvider delay={150}>
       <div className="space-y-4">
         {/* Header controls: Search, Filters, Add button */}
-        <div className="flex flex-col items-start justify-between gap-3.5 rounded-xl border border-border/80 bg-muted/25 p-4 sm:flex-row sm:items-center">
-          <div className="flex w-full flex-1 flex-wrap items-center gap-3 sm:w-auto">
-            <div className="relative max-w-sm min-w-[240px] flex-1">
-              <Search className="absolute top-3 left-3 size-4.5 text-muted-foreground" />
+        <div className="flex flex-col items-start justify-between gap-2.5 rounded-xl border border-border/80 bg-muted/25 p-3 sm:flex-row sm:items-center">
+          <div className="flex w-full flex-1 flex-wrap items-center gap-2.5 sm:w-auto">
+            <div className="relative max-w-sm min-w-[220px] flex-1">
+              <Search className="absolute top-2 left-2.5 size-4 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={`Search ${tabConfig.label.toLowerCase()}...`}
-                className="h-11 rounded-lg pl-10 text-sm font-medium"
+                className="h-8 rounded-lg pl-8.5 text-[13px] font-medium md:text-[13px]"
               />
               {search && (
                 <button
                   onClick={() => setSearch("")}
-                  className="absolute top-3 right-3 text-muted-foreground hover:text-foreground"
+                  className="absolute top-2 right-2.5 text-muted-foreground hover:text-foreground"
                   aria-label="Clear search"
                 >
-                  <FilterX className="size-4" />
+                  <FilterX className="size-3.5" />
                 </button>
               )}
             </div>
@@ -256,7 +258,7 @@ export const LookupTable: React.FC<LookupTableProps> = ({
                 value={categoryFilter}
                 onValueChange={(v) => setCategoryFilter(v ?? "all")}
               >
-                <SelectTrigger className="h-11 w-44 rounded-lg text-sm font-medium">
+                <SelectTrigger className="h-8 w-40 rounded-lg text-[13px] font-medium md:text-[13px]">
                   <SelectValue placeholder="All Categories">
                     {(value: string | null) =>
                       !value || value === "all"
@@ -266,14 +268,14 @@ export const LookupTable: React.FC<LookupTableProps> = ({
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all" className="py-2 text-sm">
+                  <SelectItem value="all" className="py-1.5 text-[13px]">
                     All Categories
                   </SelectItem>
                   {ASSISTANT_TYPE_CATEGORIES.map((cat) => (
                     <SelectItem
                       key={cat.value}
                       value={cat.value}
-                      className="py-2 text-sm"
+                      className="py-1.5 text-[13px]"
                     >
                       {cat.label}
                     </SelectItem>
@@ -291,7 +293,7 @@ export const LookupTable: React.FC<LookupTableProps> = ({
                 }
               }}
             >
-              <SelectTrigger className="h-11 w-40 rounded-lg text-sm font-medium">
+              <SelectTrigger className="h-8 w-36 rounded-lg text-[13px] font-medium md:text-[13px]">
                 <SelectValue placeholder="Status Filter">
                   {(value: string | null) =>
                     STATUS_FILTER_LABELS[value ?? "all"] ?? "All Statuses"
@@ -299,13 +301,13 @@ export const LookupTable: React.FC<LookupTableProps> = ({
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all" className="py-2 text-sm">
+                <SelectItem value="all" className="py-1.5 text-[13px]">
                   All Statuses
                 </SelectItem>
-                <SelectItem value="active" className="py-2 text-sm">
+                <SelectItem value="active" className="py-1.5 text-[13px]">
                   Active Only
                 </SelectItem>
-                <SelectItem value="inactive" className="py-2 text-sm">
+                <SelectItem value="inactive" className="py-1.5 text-[13px]">
                   Inactive Only
                 </SelectItem>
               </SelectContent>
@@ -315,61 +317,61 @@ export const LookupTable: React.FC<LookupTableProps> = ({
           {canManage && (
             <Button
               onClick={handleOpenAdd}
-              className="h-11 shrink-0 gap-2 rounded-lg px-5 text-sm font-bold shadow-xs"
+              className="h-8 shrink-0 gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold shadow-xs"
             >
-              <Plus className="size-4.5" /> Add {tabConfig.singularLabel}
+              <Plus className="size-3.5" /> Add {tabConfig.singularLabel}
             </Button>
           )}
         </div>
 
         {/* Config-driven Items Table */}
-        <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-2xs">
+        <div className="overflow-x-auto rounded-xl border border-border/80 bg-card shadow-xs">
           <Table>
-            <TableHeader className="border-b border-border bg-muted/50">
-              <TableRow>
+            <TableHeader className="bg-muted/40">
+              <TableRow className="border-border/80 hover:bg-transparent">
                 {tabConfig.showSortOrder && (
-                  <TableHead className="w-16 py-3.5 text-center text-sm font-bold text-foreground">
+                  <TableHead className="w-16 text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     Order
                   </TableHead>
                 )}
-                <TableHead className="min-w-[180px] py-3.5 text-sm font-bold text-foreground">
+                <TableHead className="min-w-[180px] text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                   Name
                 </TableHead>
                 {tabConfig.showCode && (
-                  <TableHead className="w-48 py-3.5 text-sm font-bold text-foreground">
+                  <TableHead className="w-48 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     Code
                   </TableHead>
                 )}
                 {tabConfig.showCategory && (
-                  <TableHead className="w-36 py-3.5 text-center text-sm font-bold text-foreground">
+                  <TableHead className="w-36 text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     Category
                   </TableHead>
                 )}
                 {tabConfig.showCategory && (
-                  <TableHead className="min-w-[200px] py-3.5 text-sm font-bold text-foreground">
+                  <TableHead className="min-w-[200px] text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     Description
                   </TableHead>
                 )}
                 {tabConfig.showAddress && (
-                  <TableHead className="min-w-[220px] py-3.5 text-sm font-bold text-foreground">
+                  <TableHead className="min-w-[220px] text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     Address
                   </TableHead>
                 )}
                 {tabConfig.showRequiresSpecify && (
-                  <TableHead className="w-28 py-3.5 text-center text-sm font-bold text-foreground">
+                  <TableHead className="w-28 text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     Specify
                   </TableHead>
                 )}
-                <TableHead className="w-28 py-3.5 text-center text-sm font-bold text-foreground">
+                <TableHead className="w-28 text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                   Status
                 </TableHead>
                 {tabConfig.showUsageCount && (
-                  <TableHead className="w-32 py-3.5 text-center text-sm font-bold text-foreground">
+                  <TableHead className="w-32 text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     Used In
                   </TableHead>
                 )}
                 {canManage && (
-                  <TableHead className="w-44 py-3.5 pr-5 text-right text-sm font-bold text-foreground">
+                  <TableHead className="w-40 text-right text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     Actions
                   </TableHead>
                 )}
@@ -458,20 +460,25 @@ export const LookupTable: React.FC<LookupTableProps> = ({
                   return (
                     <TableRow
                       key={item.id}
-                      className={`transition-colors hover:bg-muted/35 ${
+                      className={`group border-border/60 transition-colors hover:bg-muted/30 ${
                         !item.isActive ? "opacity-75" : ""
                       }`}
                     >
                       {/* Sort Order */}
                       {tabConfig.showSortOrder && (
-                        <TableCell className="py-3.5 text-center font-mono text-sm font-semibold text-muted-foreground">
+                        <TableCell className="text-center font-mono text-sm font-semibold text-muted-foreground">
                           {item.sortOrder ?? 0}
                         </TableCell>
                       )}
 
                       {/* Name */}
-                      <TableCell className="py-3.5 text-sm font-semibold text-foreground">
-                        {item.name}
+                      <TableCell className="font-semibold text-foreground">
+                        <div className="flex items-center gap-2">
+                          <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-primary/20 bg-primary/10 text-primary">
+                            <TabIcon className="size-3.5" />
+                          </div>
+                          <span>{item.name}</span>
+                        </div>
                       </TableCell>
 
                       {/* Code */}
@@ -548,34 +555,30 @@ export const LookupTable: React.FC<LookupTableProps> = ({
                       )}
 
                       {/* Active Status */}
-                      <TableCell className="py-3.5 text-center">
-                        <Badge
-                          variant={item.isActive ? "default" : "outline"}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold shadow-2xs ${
-                            item.isActive
-                              ? "bg-emerald-600 text-white hover:bg-emerald-600"
-                              : "border-amber-500/50 bg-amber-500/10 text-amber-800 dark:text-amber-300"
-                          }`}
-                        >
-                          {item.isActive ? (
-                            <>
-                              <CheckCircle2 className="size-3.5" /> Active
-                            </>
-                          ) : (
-                            <>
-                              <XCircle className="size-3.5" /> Inactive
-                            </>
-                          )}
-                        </Badge>
+                      <TableCell className="text-center">
+                        {item.isActive ? (
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                            <CheckCircle2 className="size-3.5" />
+                            Active
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                            <XCircle className="size-3.5" />
+                            Inactive
+                          </span>
+                        )}
                       </TableCell>
 
                       {/* Usage Count with Tooltip */}
                       {tabConfig.showUsageCount && (
-                        <TableCell className="py-3.5 text-center font-mono text-xs text-muted-foreground">
+                        <TableCell className="text-center font-mono text-xs text-muted-foreground">
                           <Tooltip>
                             <TooltipTrigger
                               render={
-                                <span className="inline-flex cursor-help items-center rounded-md border border-border/40 bg-muted/70 px-2.5 py-1 text-xs font-bold text-foreground hover:border-primary/40" />
+                                <Badge
+                                  variant="secondary"
+                                  className="cursor-help border-border/80 font-mono text-xs font-medium"
+                                />
                               }
                             >
                               {item.usageCount}{" "}
@@ -590,24 +593,23 @@ export const LookupTable: React.FC<LookupTableProps> = ({
 
                       {/* Actions */}
                       {canManage && (
-                        <TableCell className="py-3.5 pr-4 text-right">
-                          <div className="flex items-center justify-end gap-2">
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-1">
                             <Button
-                              variant="outline"
+                              variant="ghost"
                               size="sm"
-                              className="h-9 gap-1.5 rounded-lg border-border px-3 text-xs font-bold hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                              className="h-8 gap-1.5 text-xs font-medium opacity-80 transition-opacity group-hover:opacity-100 hover:opacity-100"
                               onClick={() => handleOpenEdit(item)}
                             >
-                              <Edit2 className="size-3.5 text-primary" /> Edit
+                              <Pencil className="size-3.5" /> Edit
                             </Button>
                             <Button
-                              variant="outline"
+                              variant="ghost"
                               size="sm"
-                              className="h-9 gap-1.5 rounded-lg border-destructive/30 px-3 text-xs font-bold text-destructive hover:border-destructive hover:bg-destructive/10"
+                              className="h-8 gap-1.5 text-xs font-medium text-destructive opacity-80 transition-opacity group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive hover:opacity-100"
                               onClick={() => handleOpenDelete(item)}
                             >
-                              <Trash2 className="size-3.5 text-destructive" />{" "}
-                              Delete
+                              <Trash2 className="size-3.5" /> Delete
                             </Button>
                           </div>
                         </TableCell>
