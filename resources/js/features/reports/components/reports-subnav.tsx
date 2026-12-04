@@ -14,30 +14,30 @@ export const ReportsSubnav: React.FC = () => {
   const isTurnaround = pathname.startsWith("/reports/turnaround")
 
   return (
-    <div className="flex items-center gap-1.5 border-b border-border/80 bg-muted/30 px-6 py-2">
+    <div className="flex flex-wrap items-center gap-2.5 px-[24px] pt-[20px]">
       <button
         onClick={() => router.visit("/reports/social-cases")}
         className={cn(
-          "flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-bold transition-all",
+          "flex h-[36px] cursor-pointer items-center gap-[6px] rounded-full border px-[14px] text-[13px] font-semibold transition-all",
           isSocialCases
-            ? "border-primary/20 bg-background text-foreground shadow-2xs"
-            : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+            ? "border-transparent bg-[#edf3fe] text-[#1f5fd6] dark:bg-primary/10 dark:text-primary"
+            : "border-[#cfd7e4] bg-white text-[#0c2a5b] hover:bg-[#f4f7fc] dark:border-border dark:bg-card dark:text-foreground"
         )}
       >
-        <BarChart3 className="size-3.5 text-primary" />
+        <BarChart3 className="size-4 text-[#1f5fd6] dark:text-primary" />
         <span>Social Cases Report</span>
       </button>
 
       <button
         onClick={() => router.visit("/reports/turnaround")}
         className={cn(
-          "flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-bold transition-all",
+          "flex h-[36px] cursor-pointer items-center gap-[6px] rounded-full border px-[14px] text-[13px] font-semibold transition-all",
           isTurnaround
-            ? "border-primary/20 bg-background text-foreground shadow-2xs"
-            : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+            ? "border-transparent bg-[#edf3fe] text-[#1f5fd6] dark:bg-primary/10 dark:text-primary"
+            : "border-[#cfd7e4] bg-white text-[#0c2a5b] hover:bg-[#f4f7fc] dark:border-border dark:bg-card dark:text-foreground"
         )}
       >
-        <Timer className="size-3.5 text-primary" />
+        <Timer className="size-4 text-[#1f5fd6] dark:text-primary" />
         <span>Turnaround Time (TAT)</span>
       </button>
     </div>

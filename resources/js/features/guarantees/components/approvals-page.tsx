@@ -14,7 +14,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from "@/components/ui/toast"
 import { ApiError } from "@/lib/api-client"
-import { useApproveGuarantee, usePendingApprovals } from "../hooks/use-approvals"
+import {
+  useApproveGuarantee,
+  usePendingApprovals,
+} from "../hooks/use-approvals"
 
 function money(amount: number): string {
   return `₱${amount.toLocaleString("en-PH", {
@@ -62,19 +65,24 @@ export const ApprovalsPage: React.FC = () => {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 sm:p-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-heading text-2xl font-bold text-foreground">
-          Approvals
-        </h1>
-        <p className="text-sm text-muted-foreground">
+    <div className="flex-1 space-y-[14px] overflow-y-auto bg-[#f4f7fc] px-[24px] py-[20px] dark:bg-background">
+      <div className="space-y-1">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[#edf3fe] text-[#1f5fd6] dark:bg-primary/10 dark:text-primary">
+            <ShieldCheck className="size-[18px]" />
+          </span>
+          <h1 className="text-[24px] leading-[31.2px] font-bold tracking-[-0.4px] text-[#0c2a5b] dark:text-foreground">
+            Approvals
+          </h1>
+        </div>
+        <p className="text-[13px] text-[#5b6678] dark:text-muted-foreground">
           {data
             ? `Guarantees of ${money(data.threshold)} or more wait here for a sign-off before their letters print.`
             : "Guarantees waiting for a sign-off."}
         </p>
       </div>
 
-      <Card>
+      <Card className="rounded-[16px] border border-[#e4e9f2] bg-white py-0 shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex flex-col gap-2 p-4">
@@ -83,22 +91,22 @@ export const ApprovalsPage: React.FC = () => {
               <Skeleton className="h-10 w-full" />
             </div>
           ) : isError ? (
-            <p className="p-6 text-sm text-destructive">
+            <p className="p-6 text-[13px] text-destructive">
               The approvals could not be loaded. Try again shortly.
             </p>
           ) : !data || data.data.length === 0 ? (
             <div className="flex flex-col items-center gap-2 p-10 text-center">
-              <ShieldCheck className="size-8 text-muted-foreground" />
-              <p className="font-semibold text-foreground">
+              <ShieldCheck className="size-8 text-[#5b6678] dark:text-muted-foreground" />
+              <p className="text-[15px] font-bold text-[#0c2a5b] dark:text-foreground">
                 Nothing is waiting for approval
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-[13px] text-[#5b6678] dark:text-muted-foreground">
                 New guarantees at or above the amount will show up here.
               </p>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
+            <Table className="text-[13px] [&_td]:px-[14px] [&_td]:py-[10px] [&_th]:px-[14px] [&_th]:text-[13px] [&_th]:font-semibold [&_th]:text-[#5b6678] dark:[&_th]:text-muted-foreground">
+              <TableHeader className="bg-[#f4f7fc] dark:bg-muted/40">
                 <TableRow>
                   <TableHead>Patient</TableHead>
                   <TableHead>Guarantor</TableHead>
@@ -119,11 +127,11 @@ export const ApprovalsPage: React.FC = () => {
 
                   return (
                     <TableRow key={row.id}>
-                      <TableCell className="font-medium">
+                      <TableCell className="text-[15px] font-bold text-[#0c2a5b] dark:text-foreground">
                         {row.patient ? (
                           <Link
                             href={`/patients/${row.patient.id}`}
-                            className="text-primary hover:underline"
+                            className="text-[#1f5fd6] hover:underline dark:text-primary"
                           >
                             {name}
                           </Link>
@@ -131,7 +139,7 @@ export const ApprovalsPage: React.FC = () => {
                           name
                         )}
                         {row.patient?.hospitalId != null && (
-                          <span className="block text-xs font-normal text-muted-foreground">
+                          <span className="block text-[12px] font-normal text-[#5b6678] dark:text-muted-foreground">
                             Hosp {row.patient.hospitalId}
                           </span>
                         )}
@@ -145,7 +153,7 @@ export const ApprovalsPage: React.FC = () => {
                       <TableCell>{row.recordedBy ?? "—"}</TableCell>
                       <TableCell className="text-right">
                         <Button
-                          size="sm"
+                          className="h-[36px] cursor-pointer gap-[6px] rounded-full bg-[#1f5fd6] px-[14px] text-[13px] font-semibold text-white shadow-[0px_6px_7px_rgba(31,95,214,0.25)] hover:bg-[#1950b8]"
                           disabled={approve.isPending}
                           onClick={() => handleApprove(row.id, name)}
                         >

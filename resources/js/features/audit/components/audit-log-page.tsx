@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -28,38 +34,55 @@ function getEventBadge(event: string | null) {
   switch (event) {
     case "created":
       return (
-        <Badge variant="outline" className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 gap-1 font-bold">
+        <Badge
+          variant="outline"
+          className="gap-1 rounded-full border-transparent bg-[#e8f6ef] text-[12px] font-bold text-[#146b43] dark:bg-emerald-950/60 dark:text-emerald-300"
+        >
           <PlusCircle className="size-3" /> Created
         </Badge>
       )
     case "updated":
       return (
-        <Badge variant="outline" className="text-xs bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30 gap-1 font-bold">
+        <Badge
+          variant="outline"
+          className="gap-1 rounded-full border-transparent bg-[#edf3fe] text-[12px] font-bold text-[#1f5fd6] dark:bg-primary/10 dark:text-primary"
+        >
           <Edit3 className="size-3" /> Updated
         </Badge>
       )
     case "deleted":
       return (
-        <Badge variant="outline" className="text-xs bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30 gap-1 font-bold">
+        <Badge
+          variant="outline"
+          className="gap-1 rounded-full border-transparent bg-destructive/10 text-[12px] font-bold text-destructive"
+        >
           <Trash2 className="size-3" /> Deleted
         </Badge>
       )
     case "restored":
       return (
-        <Badge variant="outline" className="text-xs bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30 gap-1 font-bold">
+        <Badge
+          variant="outline"
+          className="gap-1 rounded-full border-transparent bg-[#fff5e0] text-[12px] font-bold text-[#8a5300] dark:bg-amber-950/60 dark:text-amber-300"
+        >
           <RotateCcw className="size-3" /> Restored
         </Badge>
       )
     default:
       return (
-        <Badge variant="outline" className="text-xs font-semibold">
+        <Badge
+          variant="outline"
+          className="rounded-full text-[12px] font-semibold"
+        >
           {event || "event"}
         </Badge>
       )
   }
 }
 
-export const AuditLogPage: React.FC<AuditLogPageProps> = ({ onSelectPatient }) => {
+export const AuditLogPage: React.FC<AuditLogPageProps> = ({
+  onSelectPatient,
+}) => {
   // Synchronize state with URL Search Params
   const [filters, setFilters] = useState<ActivityLogFilters>(() => {
     const params = new URLSearchParams(window.location.search)
@@ -67,7 +90,8 @@ export const AuditLogPage: React.FC<AuditLogPageProps> = ({ onSelectPatient }) =
       page: params.get("page") ? Number(params.get("page")) : 1,
       perPage: 25,
       userId: params.get("user") ? Number(params.get("user")) : undefined,
-      event: (params.get("event") as "created" | "updated" | "deleted") || undefined,
+      event:
+        (params.get("event") as "created" | "updated" | "deleted") || undefined,
       subjectType: params.get("subject") || undefined,
       dateFrom: params.get("from") || undefined,
       dateTo: params.get("to") || undefined,
@@ -77,7 +101,8 @@ export const AuditLogPage: React.FC<AuditLogPageProps> = ({ onSelectPatient }) =
   // Sync back to URL
   useEffect(() => {
     const params = new URLSearchParams()
-    if (filters.page && filters.page > 1) params.set("page", String(filters.page))
+    if (filters.page && filters.page > 1)
+      params.set("page", String(filters.page))
     if (filters.userId) params.set("user", String(filters.userId))
     if (filters.event) params.set("event", filters.event)
     if (filters.subjectType) params.set("subject", filters.subjectType)
@@ -106,27 +131,29 @@ export const AuditLogPage: React.FC<AuditLogPageProps> = ({ onSelectPatient }) =
   const total = data?.meta?.total ?? 0
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto bg-background text-foreground p-6 space-y-6">
+    <div className="flex h-full flex-col space-y-[14px] overflow-y-auto bg-[#f4f7fc] px-[24px] py-[20px] text-foreground dark:bg-background">
       {/* Page Header */}
-      <div className="border-b border-border bg-card p-6 rounded-xl shadow-2xs">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-primary/15 p-3 text-primary">
-              <History className="size-6" />
-            </div>
-            <div>
-              <h1 className="font-heading text-2xl font-extrabold tracking-tight">
-                System Activity &amp; Audit Log
-              </h1>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Centralized cross-patient audit trail of all intake, assessment, and custody operations.
-              </p>
-            </div>
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[#edf3fe] text-[#1f5fd6] dark:bg-primary/10 dark:text-primary">
+              <History className="size-[18px]" />
+            </span>
+            <h1 className="text-[24px] leading-[31.2px] font-bold tracking-[-0.4px] text-[#0c2a5b] dark:text-foreground">
+              System Activity &amp; Audit Log
+            </h1>
           </div>
-          <Badge variant="secondary" className="font-mono text-xs px-3 py-1">
-            Total {total} Events Recorded
-          </Badge>
+          <p className="text-[13px] text-[#5b6678] dark:text-muted-foreground">
+            Centralized cross-patient audit trail of all intake, assessment, and
+            custody operations.
+          </p>
         </div>
+        <Badge
+          variant="secondary"
+          className="h-[28px] rounded-full border-transparent bg-[#edf3fe] px-[11px] text-[12px] font-bold text-[#1f5fd6] dark:bg-primary/10 dark:text-primary"
+        >
+          Total {total} Events Recorded
+        </Badge>
       </div>
 
       {/* Filters Bar */}
@@ -137,15 +164,15 @@ export const AuditLogPage: React.FC<AuditLogPageProps> = ({ onSelectPatient }) =
       />
 
       {/* Main Audit Log Table Card */}
-      <Card className="flex-1 flex flex-col justify-between">
+      <Card className="flex flex-1 flex-col justify-between rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
         <CardHeader>
-          <CardTitle className="text-base font-bold flex items-center justify-between">
+          <CardTitle className="flex items-center justify-between text-[16px] font-bold text-[#0c2a5b] dark:text-foreground">
             <span>Audit Trail Entries</span>
-            <span className="text-xs font-mono font-normal text-muted-foreground">
+            <span className="text-[12px] font-normal text-[#5b6678] dark:text-muted-foreground">
               Page {page} of {totalPages}
             </span>
           </CardTitle>
-          <CardDescription className="text-xs">
+          <CardDescription className="text-[13px] text-[#5b6678] dark:text-muted-foreground">
             Chronological audit events with user provenance and record links.
           </CardDescription>
         </CardHeader>
@@ -153,59 +180,79 @@ export const AuditLogPage: React.FC<AuditLogPageProps> = ({ onSelectPatient }) =
         <CardContent className="flex-1 overflow-x-auto">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center p-12 text-muted-foreground">
-              <Spinner className="size-6 mb-2" />
-              <p className="text-xs font-semibold">Loading activity logs...</p>
+              <Spinner className="mb-2 size-6" />
+              <p className="text-[13px] font-semibold">
+                Loading activity logs...
+              </p>
             </div>
           ) : isError ? (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center text-xs text-destructive font-semibold">
+            <div className="rounded-[12px] border border-destructive/30 bg-destructive/10 p-6 text-center text-[13px] font-semibold text-destructive">
               Failed to load activity log. Please check your backend connection.
             </div>
           ) : activities.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border p-12 text-center text-muted-foreground space-y-2">
-              <ShieldCheck className="size-10 mx-auto stroke-1 opacity-50" />
-              <p className="text-sm font-bold text-foreground">No activity log entries found</p>
-              <p className="text-xs">No audit events match the selected filter criteria.</p>
-              <Button variant="outline" size="sm" onClick={handleClearFilters} className="mt-2 text-xs">
+            <div className="space-y-2 rounded-[12px] border border-dashed border-[#cfd7e4] p-12 text-center text-muted-foreground dark:border-border">
+              <ShieldCheck className="mx-auto size-10 stroke-1 opacity-50" />
+              <p className="text-[15px] font-bold text-[#0c2a5b] dark:text-foreground">
+                No activity log entries found
+              </p>
+              <p className="text-[13px]">
+                No audit events match the selected filter criteria.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleClearFilters}
+                className="mt-2 h-[36px] cursor-pointer gap-[6px] rounded-full border border-[#cfd7e4] bg-white px-[14px] text-[13px] font-semibold text-[#0c2a5b] hover:bg-[#f4f7fc] dark:border-border dark:bg-card dark:text-foreground"
+              >
                 Reset Filters
               </Button>
             </div>
           ) : (
-            <div className="rounded-xl border border-border overflow-hidden">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-muted/60 font-mono text-muted-foreground border-b border-border uppercase">
+            <div className="overflow-hidden rounded-[12px] border border-[#e4e9f2] dark:border-border">
+              <table className="w-full text-left text-[13px]">
+                <thead className="border-b border-[#e4e9f2] bg-[#f4f7fc] text-[#5b6678] dark:border-border dark:bg-muted/40 dark:text-muted-foreground">
                   <tr>
-                    <th className="p-3.5 font-bold">Timestamp</th>
-                    <th className="p-3.5 font-bold">User / Staff</th>
-                    <th className="p-3.5 font-bold">Action Event</th>
-                    <th className="p-3.5 font-bold">Subject / Record</th>
-                    <th className="p-3.5 font-bold">Patient Link</th>
+                    <th className="p-3.5 font-semibold">Timestamp</th>
+                    <th className="p-3.5 font-semibold">User / Staff</th>
+                    <th className="p-3.5 font-semibold">Action Event</th>
+                    <th className="p-3.5 font-semibold">Subject / Record</th>
+                    <th className="p-3.5 font-semibold">Patient Link</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
                   {activities.map((act) => (
-                    <tr key={act.id} className="hover:bg-muted/30 transition-colors">
-                      <td className="p-3.5 font-mono text-muted-foreground whitespace-nowrap">
+                    <tr
+                      key={act.id}
+                      className="transition-colors hover:bg-muted/30"
+                    >
+                      <td className="p-3.5 whitespace-nowrap text-[#5b6678] dark:text-muted-foreground">
                         <div className="flex items-center gap-1.5">
-                          <Clock className="size-3 text-primary" />
-                          <span>{act.created_at ? new Date(act.created_at).toLocaleString() : "—"}</span>
+                          <Clock className="size-3.5 text-[#1f5fd6] dark:text-primary" />
+                          <span>
+                            {act.created_at
+                              ? new Date(act.created_at).toLocaleString()
+                              : "—"}
+                          </span>
                         </div>
                       </td>
 
-                      <td className="p-3.5 font-bold text-foreground whitespace-nowrap">
+                      <td className="p-3.5 font-bold whitespace-nowrap text-[#0c2a5b] dark:text-foreground">
                         <div className="flex items-center gap-1.5">
                           <User className="size-3 text-muted-foreground" />
                           <span>{act.causer?.name || "System"}</span>
                         </div>
                       </td>
 
-                      <td className="p-3.5 whitespace-nowrap">{getEventBadge(act.event)}</td>
+                      <td className="p-3.5 whitespace-nowrap">
+                        {getEventBadge(act.event)}
+                      </td>
 
                       <td className="p-3.5">
-                        <div className="font-bold text-foreground">
+                        <div className="font-bold text-[#1b2433] dark:text-foreground">
                           {act.subject_label || act.description || act.event}
                         </div>
                         {act.subject_type && (
-                          <div className="text-[11px] font-mono text-muted-foreground">
+                          <div className="text-[12px] text-[#5b6678] dark:text-muted-foreground">
                             {act.subject_type} #{act.subject_id}
                           </div>
                         )}
@@ -221,12 +268,15 @@ export const AuditLogPage: React.FC<AuditLogPageProps> = ({ onSelectPatient }) =
                                 onSelectPatient?.(String(act.patient_id))
                               }
                             }}
-                            className="h-7 text-xs font-semibold gap-1 text-primary hover:underline px-2"
+                            className="h-[36px] gap-1 rounded-full px-[12px] text-[13px] font-semibold text-[#1f5fd6] hover:underline dark:text-primary"
                           >
-                            Patient #{act.patient_id} <ExternalLink className="size-3" />
+                            Patient #{act.patient_id}{" "}
+                            <ExternalLink className="size-3" />
                           </Button>
                         ) : (
-                          <span className="text-muted-foreground italic">—</span>
+                          <span className="text-muted-foreground italic">
+                            —
+                          </span>
                         )}
                       </td>
                     </tr>
@@ -238,10 +288,17 @@ export const AuditLogPage: React.FC<AuditLogPageProps> = ({ onSelectPatient }) =
         </CardContent>
 
         {/* Pager Footer */}
-        <div className="flex items-center justify-between border-t border-border p-4 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between border-t border-[#e4e9f2] p-4 text-[13px] text-[#5b6678] dark:border-border dark:text-muted-foreground">
           <span>
-            Page <strong className="text-foreground">{page}</strong> of{" "}
-            <strong className="text-foreground">{totalPages}</strong> ({total} entries total)
+            Page{" "}
+            <strong className="text-[#0c2a5b] dark:text-foreground">
+              {page}
+            </strong>{" "}
+            of{" "}
+            <strong className="text-[#0c2a5b] dark:text-foreground">
+              {totalPages}
+            </strong>{" "}
+            ({total} entries total)
           </span>
           <div className="flex items-center gap-2">
             <Button
@@ -249,7 +306,7 @@ export const AuditLogPage: React.FC<AuditLogPageProps> = ({ onSelectPatient }) =
               size="sm"
               disabled={page <= 1}
               onClick={() => handleFilterChange({ page: page - 1 })}
-              className="gap-1 font-semibold text-xs h-8"
+              className="h-[36px] cursor-pointer gap-[6px] rounded-full border border-[#cfd7e4] bg-white px-[14px] text-[13px] font-semibold text-[#0c2a5b] hover:bg-[#f4f7fc] dark:border-border dark:bg-card dark:text-foreground"
             >
               <ChevronLeft className="size-4" /> Previous
             </Button>
@@ -258,7 +315,7 @@ export const AuditLogPage: React.FC<AuditLogPageProps> = ({ onSelectPatient }) =
               size="sm"
               disabled={page >= totalPages}
               onClick={() => handleFilterChange({ page: page + 1 })}
-              className="gap-1 font-semibold text-xs h-8"
+              className="h-[36px] cursor-pointer gap-[6px] rounded-full border border-[#cfd7e4] bg-white px-[14px] text-[13px] font-semibold text-[#0c2a5b] hover:bg-[#f4f7fc] dark:border-border dark:bg-card dark:text-foreground"
             >
               Next <ChevronRight className="size-4" />
             </Button>

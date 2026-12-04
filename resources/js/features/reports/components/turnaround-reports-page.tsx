@@ -129,26 +129,26 @@ export const TurnaroundReportsPage: React.FC = () => {
   const totalStats = stages?.total
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto bg-background text-foreground transition-colors duration-200">
+    <div className="flex h-full flex-col overflow-y-auto bg-[#f4f7fc] text-foreground transition-colors duration-200 dark:bg-background">
       {/* Sub Navigation */}
       <ReportsSubnav />
 
       {/* Header Banner */}
-      <div className="border-b border-border bg-card p-6 shadow-2xs">
+      <div className="px-[24px] pt-[16px]">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-3.5">
-            <div className="flex size-12 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary shadow-xs">
-              <Timer className="size-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[#edf3fe] text-[#1f5fd6] dark:bg-primary/10 dark:text-primary">
+                <Timer className="size-[18px]" />
+              </span>
+              <h1 className="text-[24px] leading-[31.2px] font-bold tracking-[-0.4px] text-[#0c2a5b] dark:text-foreground">
                 Turnaround Time (TAT) Analytics
               </h1>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Service delivery benchmarks, waiting and processing durations,
-                and Citizen&apos;s Charter compliance.
-              </p>
             </div>
+            <p className="text-[13px] text-[#5b6678] dark:text-muted-foreground">
+              Service delivery benchmarks, waiting and processing durations, and
+              Citizen&apos;s Charter compliance.
+            </p>
           </div>
 
           {/* Export Actions */}
@@ -158,10 +158,10 @@ export const TurnaroundReportsPage: React.FC = () => {
               size="sm"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="h-9 gap-1.5 text-xs font-semibold"
+              className="h-[36px] cursor-pointer gap-[6px] rounded-full border border-[#cfd7e4] bg-white px-[14px] text-[13px] font-semibold text-[#0c2a5b] hover:bg-[#f4f7fc] dark:border-border dark:bg-card dark:text-foreground"
             >
               <RefreshCw
-                className={`size-3.5 ${isFetching ? "animate-spin text-primary" : ""}`}
+                className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
               />
               Refresh
             </Button>
@@ -169,7 +169,7 @@ export const TurnaroundReportsPage: React.FC = () => {
             {canGenerate && (
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3.5 text-xs font-bold text-primary shadow-xs hover:bg-primary/20"
+                  className="inline-flex h-[36px] cursor-pointer items-center justify-center gap-[6px] rounded-full bg-[#1f5fd6] px-[14px] text-[13px] font-semibold text-white shadow-[0px_6px_7px_rgba(31,95,214,0.25)] hover:bg-[#1950b8]"
                   disabled={isExporting}
                 >
                   {isExporting ? (
@@ -183,14 +183,14 @@ export const TurnaroundReportsPage: React.FC = () => {
                 <DropdownMenuContent align="end" className="w-44 p-1">
                   <DropdownMenuItem
                     onClick={() => downloadExport(dateFrom, dateTo, "csv")}
-                    className="cursor-pointer gap-2 text-xs font-semibold"
+                    className="cursor-pointer gap-2 text-[13px] font-semibold"
                   >
                     <FileSpreadsheet className="size-4 text-emerald-600" />
                     <span>Download CSV</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => downloadExport(dateFrom, dateTo, "pdf")}
-                    className="cursor-pointer gap-2 text-xs font-semibold"
+                    className="cursor-pointer gap-2 text-[13px] font-semibold"
                   >
                     <FileText className="size-4 text-red-600" />
                     <span>Download PDF</span>
@@ -202,8 +202,8 @@ export const TurnaroundReportsPage: React.FC = () => {
         </div>
 
         {/* Date Filter Bar */}
-        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border/60 pt-4">
-          <div className="flex items-center gap-1.5 rounded-lg border border-border/80 bg-background/60 p-1">
+        <div className="mt-[14px] flex flex-wrap items-center gap-3 rounded-[16px] border border-[#e4e9f2] bg-white p-[12px] shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] dark:border-border dark:bg-card">
+          <div className="flex flex-wrap items-center gap-1.5">
             {[
               { id: "today", label: "Today" },
               { id: "this_week", label: "This Week" },
@@ -215,10 +215,10 @@ export const TurnaroundReportsPage: React.FC = () => {
               <button
                 key={p.id}
                 onClick={() => handlePresetChange(p.id)}
-                className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
+                className={`h-[36px] cursor-pointer rounded-full border px-[14px] text-[13px] font-semibold transition-all ${
                   datePreset === p.id
-                    ? "bg-primary text-primary-foreground shadow-2xs"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "border-transparent bg-[#1f5fd6] text-white"
+                    : "border-[#cfd7e4] bg-white text-[#0c2a5b] hover:bg-[#f4f7fc] dark:border-border dark:bg-card dark:text-foreground"
                 }`}
               >
                 {p.label}
@@ -227,7 +227,7 @@ export const TurnaroundReportsPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 rounded-lg border border-border/80 bg-background px-2.5 py-1 text-xs">
+            <div className="flex h-[36px] items-center gap-1 rounded-full border border-[#cfd7e4] bg-white px-[14px] text-[13px] dark:border-border dark:bg-card">
               <span className="font-medium text-muted-foreground">From:</span>
               <input
                 type="date"
@@ -239,8 +239,10 @@ export const TurnaroundReportsPage: React.FC = () => {
                 className="bg-transparent font-semibold text-foreground focus:outline-none"
               />
             </div>
-            <span className="text-xs font-bold text-muted-foreground">→</span>
-            <div className="flex items-center gap-1 rounded-lg border border-border/80 bg-background px-2.5 py-1 text-xs">
+            <span className="text-[13px] font-bold text-[#5b6678] dark:text-muted-foreground">
+              →
+            </span>
+            <div className="flex h-[36px] items-center gap-1 rounded-full border border-[#cfd7e4] bg-white px-[14px] text-[13px] dark:border-border dark:bg-card">
               <span className="font-medium text-muted-foreground">To:</span>
               <input
                 type="date"
@@ -257,18 +259,18 @@ export const TurnaroundReportsPage: React.FC = () => {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 space-y-6 p-6">
+      <div className="flex-1 space-y-[14px] px-[24px] py-[14px]">
         {/* Protective Exclusion Notice */}
         {data?.protective_excluded && (
           <Alert className="border-amber-500/30 bg-amber-500/5 text-foreground">
             <ShieldAlert className="size-4 text-amber-600 dark:text-amber-400" />
-            <AlertTitle className="text-xs font-bold">
+            <AlertTitle className="text-[13px] font-bold">
               Protective Cases Excluded
             </AlertTitle>
-            <AlertDescription className="text-xs text-muted-foreground">
+            <AlertDescription className="text-[13px] text-muted-foreground">
               Visits associated with protective cases are excluded from these
               totals. Users with the{" "}
-              <code className="font-mono text-[11px] text-primary">
+              <code className="font-mono text-[12px] text-primary">
                 audit.view_protective
               </code>{" "}
               permission can view unredacted metrics.
@@ -280,10 +282,10 @@ export const TurnaroundReportsPage: React.FC = () => {
         {error && (
           <Alert variant="destructive">
             <AlertCircle className="size-4" />
-            <AlertTitle className="text-xs font-bold">
+            <AlertTitle className="text-[13px] font-bold">
               Failed to load turnaround statistics
             </AlertTitle>
-            <AlertDescription className="text-xs">
+            <AlertDescription className="text-[13px]">
               Please check your connection or contact an administrator.
             </AlertDescription>
           </Alert>
@@ -292,60 +294,60 @@ export const TurnaroundReportsPage: React.FC = () => {
         {/* KPI Tiles Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {/* Card 1: Completed Visits */}
-          <Card className="border border-border/80 bg-card shadow-2xs">
+          <Card className="rounded-[16px] border border-[#e4e9f2] bg-white py-0 shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
             <CardContent className="space-y-1 p-4">
-              <div className="flex items-center justify-between text-muted-foreground">
-                <span className="text-xs font-bold tracking-wider uppercase">
+              <div className="flex items-center justify-between text-[#5b6678] dark:text-muted-foreground">
+                <span className="text-[13px] font-semibold">
                   Completed Visits
                 </span>
-                <CheckCircle2 className="size-4 text-emerald-500" />
+                <CheckCircle2 className="size-4 text-[#1f5fd6] dark:text-primary" />
               </div>
-              <div className="font-mono text-2xl font-black text-foreground">
+              <div className="text-[24px] font-bold text-[#0c2a5b] dark:text-foreground">
                 {isLoading ? (
                   <Skeleton className="h-8 w-16" />
                 ) : (
                   (data?.completed ?? 0)
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[12px] text-[#5b6678] dark:text-muted-foreground">
                 Fully served patients in range
               </p>
             </CardContent>
           </Card>
 
           {/* Card 2: Cancelled Visits */}
-          <Card className="border border-border/80 bg-card shadow-2xs">
+          <Card className="rounded-[16px] border border-[#e4e9f2] bg-white py-0 shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
             <CardContent className="space-y-1 p-4">
-              <div className="flex items-center justify-between text-muted-foreground">
-                <span className="text-xs font-bold tracking-wider uppercase">
+              <div className="flex items-center justify-between text-[#5b6678] dark:text-muted-foreground">
+                <span className="text-[13px] font-semibold">
                   Cancelled Visits
                 </span>
-                <Clock className="size-4 text-muted-foreground" />
+                <Clock className="size-4 text-[#1f5fd6] dark:text-primary" />
               </div>
-              <div className="font-mono text-2xl font-black text-foreground">
+              <div className="text-[24px] font-bold text-[#0c2a5b] dark:text-foreground">
                 {isLoading ? (
                   <Skeleton className="h-8 w-16" />
                 ) : (
                   (data?.cancelled ?? 0)
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[12px] text-[#5b6678] dark:text-muted-foreground">
                 Excluded from turnaround figures
               </p>
             </CardContent>
           </Card>
 
           {/* Card 3: Waiting Compliance */}
-          <Card className="border border-border/80 bg-card shadow-2xs">
+          <Card className="rounded-[16px] border border-[#e4e9f2] bg-white py-0 shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
             <CardContent className="space-y-1 p-4">
-              <div className="flex items-center justify-between text-muted-foreground">
-                <span className="text-xs font-bold tracking-wider uppercase">
+              <div className="flex items-center justify-between text-[#5b6678] dark:text-muted-foreground">
+                <span className="text-[13px] font-semibold">
                   Waiting Compliance
                 </span>
-                <Hourglass className="size-4 text-amber-500" />
+                <Hourglass className="size-4 text-[#1f5fd6] dark:text-primary" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-mono text-2xl font-black text-foreground">
+                <span className="text-[24px] font-bold text-[#0c2a5b] dark:text-foreground">
                   {isLoading ? (
                     <Skeleton className="h-8 w-16" />
                   ) : (
@@ -353,12 +355,12 @@ export const TurnaroundReportsPage: React.FC = () => {
                   )}
                 </span>
                 {data?.targets?.waiting && (
-                  <span className="font-mono text-xs text-muted-foreground">
+                  <span className="text-[12px] text-[#5b6678] dark:text-muted-foreground">
                     (&le; {data.targets.waiting}m)
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[12px] text-[#5b6678] dark:text-muted-foreground">
                 Avg: {formatDecimalMins(waitingStats?.avg)} · p90:{" "}
                 {formatMins(waitingStats?.p90)}
               </p>
@@ -366,16 +368,16 @@ export const TurnaroundReportsPage: React.FC = () => {
           </Card>
 
           {/* Card 4: Processing Compliance */}
-          <Card className="border border-border/80 bg-card shadow-2xs">
+          <Card className="rounded-[16px] border border-[#e4e9f2] bg-white py-0 shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
             <CardContent className="space-y-1 p-4">
-              <div className="flex items-center justify-between text-muted-foreground">
-                <span className="text-xs font-bold tracking-wider uppercase">
+              <div className="flex items-center justify-between text-[#5b6678] dark:text-muted-foreground">
+                <span className="text-[13px] font-semibold">
                   Processing Compliance
                 </span>
-                <Play className="size-4 text-blue-500" />
+                <Play className="size-4 text-[#1f5fd6] dark:text-primary" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-mono text-2xl font-black text-foreground">
+                <span className="text-[24px] font-bold text-[#0c2a5b] dark:text-foreground">
                   {isLoading ? (
                     <Skeleton className="h-8 w-16" />
                   ) : (
@@ -383,12 +385,12 @@ export const TurnaroundReportsPage: React.FC = () => {
                   )}
                 </span>
                 {data?.targets?.processing && (
-                  <span className="font-mono text-xs text-muted-foreground">
+                  <span className="text-[12px] text-[#5b6678] dark:text-muted-foreground">
                     (&le; {data.targets.processing}m)
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[12px] text-[#5b6678] dark:text-muted-foreground">
                 Avg: {formatDecimalMins(processingStats?.avg)} · p90:{" "}
                 {formatMins(processingStats?.p90)}
               </p>
@@ -396,16 +398,16 @@ export const TurnaroundReportsPage: React.FC = () => {
           </Card>
 
           {/* Card 5: Total TAT Compliance */}
-          <Card className="border border-border/80 bg-card shadow-2xs">
+          <Card className="rounded-[16px] border border-[#e4e9f2] bg-white py-0 shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
             <CardContent className="space-y-1 p-4">
-              <div className="flex items-center justify-between text-muted-foreground">
-                <span className="text-xs font-bold tracking-wider uppercase">
+              <div className="flex items-center justify-between text-[#5b6678] dark:text-muted-foreground">
+                <span className="text-[13px] font-semibold">
                   Overall TAT Compliance
                 </span>
-                <Timer className="size-4 text-primary" />
+                <Timer className="size-4 text-[#1f5fd6] dark:text-primary" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-mono text-2xl font-black text-foreground">
+                <span className="text-[24px] font-bold text-[#0c2a5b] dark:text-foreground">
                   {isLoading ? (
                     <Skeleton className="h-8 w-16" />
                   ) : (
@@ -413,12 +415,12 @@ export const TurnaroundReportsPage: React.FC = () => {
                   )}
                 </span>
                 {data?.targets?.total && (
-                  <span className="font-mono text-xs text-muted-foreground">
+                  <span className="text-[12px] text-[#5b6678] dark:text-muted-foreground">
                     (&le; {data.targets.total}m)
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[12px] text-[#5b6678] dark:text-muted-foreground">
                 Avg: {formatDecimalMins(totalStats?.avg)} · Median:{" "}
                 {formatMins(totalStats?.median)}
               </p>
@@ -427,32 +429,26 @@ export const TurnaroundReportsPage: React.FC = () => {
         </div>
 
         {/* Stage Performance Breakdown Table */}
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
-          <div className="border-b border-border/80 bg-muted/40 px-5 py-3">
-            <h3 className="text-sm font-bold text-foreground">
+        <div className="overflow-hidden rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] dark:border-border dark:bg-card">
+          <div className="border-b border-[#e4e9f2] px-[18px] py-[14px] dark:border-border">
+            <h3 className="text-[16px] font-bold text-[#0c2a5b] dark:text-foreground">
               Service Stage Benchmarks (Citizen&apos;s Charter)
             </h3>
           </div>
 
-          <Table>
-            <TableHeader>
+          <Table className="text-[13px] [&_td]:px-[14px] [&_td]:py-[10px] [&_th]:px-[14px] [&_th]:text-[13px] [&_th]:font-semibold [&_th]:text-[#5b6678] dark:[&_th]:text-muted-foreground">
+            <TableHeader className="bg-[#f4f7fc] dark:bg-muted/40">
               <TableRow className="border-border/60">
-                <TableHead className="text-xs">Stage</TableHead>
-                <TableHead className="text-center text-xs">
-                  Target Threshold
-                </TableHead>
-                <TableHead className="text-center text-xs">
-                  Visits Count
-                </TableHead>
-                <TableHead className="text-center text-xs">Average</TableHead>
-                <TableHead className="text-center text-xs">Median</TableHead>
-                <TableHead className="text-center text-xs">
+                <TableHead>Stage</TableHead>
+                <TableHead className="text-center">Target Threshold</TableHead>
+                <TableHead className="text-center">Visits Count</TableHead>
+                <TableHead className="text-center">Average</TableHead>
+                <TableHead className="text-center">Median</TableHead>
+                <TableHead className="text-center">
                   90th Percentile (p90)
                 </TableHead>
-                <TableHead className="text-center text-xs">Maximum</TableHead>
-                <TableHead className="text-right text-xs">
-                  Target Compliance
-                </TableHead>
+                <TableHead className="text-center">Maximum</TableHead>
+                <TableHead className="text-right">Target Compliance</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -478,7 +474,7 @@ export const TurnaroundReportsPage: React.FC = () => {
               ].map((row) => (
                 <TableRow
                   key={row.id}
-                  className="text-xs font-medium hover:bg-muted/20"
+                  className="font-medium hover:bg-muted/20"
                 >
                   <TableCell className="font-bold text-foreground">
                     {row.label}
@@ -527,11 +523,11 @@ export const TurnaroundReportsPage: React.FC = () => {
                     ) : row.stats?.within_target_pct !== null &&
                       row.stats?.within_target_pct !== undefined ? (
                       <Badge
-                        className={`font-mono text-xs font-bold ${
+                        className={`rounded-full text-[12px] font-bold ${
                           row.stats.within_target_pct >= 90
-                            ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                            ? "border-transparent bg-[#e8f6ef] text-[#146b43] dark:bg-emerald-950/60 dark:text-emerald-300"
                             : row.stats.within_target_pct >= 75
-                              ? "border-blue-500/30 bg-blue-500/15 text-blue-700 dark:text-blue-300"
+                              ? "border-transparent bg-[#edf3fe] text-[#1f5fd6] dark:bg-primary/10 dark:text-primary"
                               : "border-destructive/30 bg-destructive/15 text-destructive"
                         }`}
                       >
@@ -548,30 +544,24 @@ export const TurnaroundReportsPage: React.FC = () => {
         </div>
 
         {/* Per-Employee Turnaround Table */}
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
-          <div className="border-b border-border/80 bg-muted/40 px-5 py-3">
-            <h3 className="text-sm font-bold text-foreground">
+        <div className="overflow-hidden rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] dark:border-border dark:bg-card">
+          <div className="border-b border-[#e4e9f2] px-[18px] py-[14px] dark:border-border">
+            <h3 className="text-[16px] font-bold text-[#0c2a5b] dark:text-foreground">
               Turnaround Time by Serving Employee (
               {data?.by_employee?.length ?? 0})
             </h3>
           </div>
 
-          <Table>
-            <TableHeader>
+          <Table className="text-[13px] [&_td]:px-[14px] [&_td]:py-[10px] [&_th]:px-[14px] [&_th]:text-[13px] [&_th]:font-semibold [&_th]:text-[#5b6678] dark:[&_th]:text-muted-foreground">
+            <TableHeader className="bg-[#f4f7fc] dark:bg-muted/40">
               <TableRow className="border-border/60">
-                <TableHead className="text-xs">Employee Name</TableHead>
-                <TableHead className="text-center text-xs">
-                  Visits Served
-                </TableHead>
-                <TableHead className="text-center text-xs">
-                  Average Duration
-                </TableHead>
-                <TableHead className="text-center text-xs">Median</TableHead>
-                <TableHead className="text-center text-xs">p90</TableHead>
-                <TableHead className="text-center text-xs">Max</TableHead>
-                <TableHead className="text-right text-xs">
-                  Target Compliance
-                </TableHead>
+                <TableHead>Employee Name</TableHead>
+                <TableHead className="text-center">Visits Served</TableHead>
+                <TableHead className="text-center">Average Duration</TableHead>
+                <TableHead className="text-center">Median</TableHead>
+                <TableHead className="text-center">p90</TableHead>
+                <TableHead className="text-center">Max</TableHead>
+                <TableHead className="text-right">Target Compliance</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -605,19 +595,16 @@ export const TurnaroundReportsPage: React.FC = () => {
                 <TableRow>
                   <TableCell
                     colSpan={7}
-                    className="py-6 text-center text-xs text-muted-foreground"
+                    className="py-6 text-center text-[13px] text-[#5b6678] dark:text-muted-foreground"
                   >
                     No completed visits found for the selected date range.
                   </TableCell>
                 </TableRow>
               ) : (
                 data.by_employee.map((emp) => (
-                  <TableRow
-                    key={emp.user_id}
-                    className="text-xs hover:bg-muted/20"
-                  >
+                  <TableRow key={emp.user_id} className="hover:bg-muted/20">
                     <TableCell className="flex items-center gap-2 font-semibold text-foreground">
-                      <UserCheck className="size-3.5 shrink-0 text-primary" />
+                      <UserCheck className="size-3.5 shrink-0 text-[#1f5fd6] dark:text-primary" />
                       <span>{emp.name}</span>
                     </TableCell>
                     <TableCell className="text-center font-mono font-bold">
@@ -638,11 +625,11 @@ export const TurnaroundReportsPage: React.FC = () => {
                     <TableCell className="text-right">
                       {emp.within_target_pct !== null ? (
                         <Badge
-                          className={`font-mono text-xs font-bold ${
+                          className={`rounded-full text-[12px] font-bold ${
                             emp.within_target_pct >= 90
-                              ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                              ? "border-transparent bg-[#e8f6ef] text-[#146b43] dark:bg-emerald-950/60 dark:text-emerald-300"
                               : emp.within_target_pct >= 75
-                                ? "border-blue-500/30 bg-blue-500/15 text-blue-700 dark:text-blue-300"
+                                ? "border-transparent bg-[#edf3fe] text-[#1f5fd6] dark:bg-primary/10 dark:text-primary"
                                 : "border-destructive/30 bg-destructive/15 text-destructive"
                           }`}
                         >
@@ -660,29 +647,23 @@ export const TurnaroundReportsPage: React.FC = () => {
         </div>
 
         {/* Daily Trend Table */}
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
-          <div className="border-b border-border/80 bg-muted/40 px-5 py-3">
-            <h3 className="text-sm font-bold text-foreground">
+        <div className="overflow-hidden rounded-[16px] border border-[#e4e9f2] bg-white shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] dark:border-border dark:bg-card">
+          <div className="border-b border-[#e4e9f2] px-[18px] py-[14px] dark:border-border">
+            <h3 className="text-[16px] font-bold text-[#0c2a5b] dark:text-foreground">
               Daily Trend ({data?.by_day?.length ?? 0} active days)
             </h3>
           </div>
 
-          <Table>
-            <TableHeader>
+          <Table className="text-[13px] [&_td]:px-[14px] [&_td]:py-[10px] [&_th]:px-[14px] [&_th]:text-[13px] [&_th]:font-semibold [&_th]:text-[#5b6678] dark:[&_th]:text-muted-foreground">
+            <TableHeader className="bg-[#f4f7fc] dark:bg-muted/40">
               <TableRow className="border-border/60">
-                <TableHead className="text-xs">Date</TableHead>
-                <TableHead className="text-center text-xs">
-                  Visits Served
-                </TableHead>
-                <TableHead className="text-center text-xs">
-                  Average TAT
-                </TableHead>
-                <TableHead className="text-center text-xs">Median</TableHead>
-                <TableHead className="text-center text-xs">p90</TableHead>
-                <TableHead className="text-center text-xs">Max</TableHead>
-                <TableHead className="text-right text-xs">
-                  Target Compliance
-                </TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead className="text-center">Visits Served</TableHead>
+                <TableHead className="text-center">Average TAT</TableHead>
+                <TableHead className="text-center">Median</TableHead>
+                <TableHead className="text-center">p90</TableHead>
+                <TableHead className="text-center">Max</TableHead>
+                <TableHead className="text-right">Target Compliance</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -716,14 +697,14 @@ export const TurnaroundReportsPage: React.FC = () => {
                 <TableRow>
                   <TableCell
                     colSpan={7}
-                    className="py-6 text-center text-xs text-muted-foreground"
+                    className="py-6 text-center text-[13px] text-[#5b6678] dark:text-muted-foreground"
                   >
                     No daily records in range.
                   </TableCell>
                 </TableRow>
               ) : (
                 data.by_day.map((d) => (
-                  <TableRow key={d.date} className="text-xs hover:bg-muted/20">
+                  <TableRow key={d.date} className="hover:bg-muted/20">
                     <TableCell className="font-mono font-semibold text-foreground">
                       {d.date}
                     </TableCell>
@@ -745,11 +726,11 @@ export const TurnaroundReportsPage: React.FC = () => {
                     <TableCell className="text-right">
                       {d.within_target_pct !== null ? (
                         <Badge
-                          className={`font-mono text-xs font-bold ${
+                          className={`rounded-full text-[12px] font-bold ${
                             d.within_target_pct >= 90
-                              ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                              ? "border-transparent bg-[#e8f6ef] text-[#146b43] dark:bg-emerald-950/60 dark:text-emerald-300"
                               : d.within_target_pct >= 75
-                                ? "border-blue-500/30 bg-blue-500/15 text-blue-700 dark:text-blue-300"
+                                ? "border-transparent bg-[#edf3fe] text-[#1f5fd6] dark:bg-primary/10 dark:text-primary"
                                 : "border-destructive/30 bg-destructive/15 text-destructive"
                           }`}
                         >

@@ -37,17 +37,23 @@ export const AuditLogFiltersView: React.FC<AuditLogFiltersProps> = ({
     Boolean(filters.dateTo)
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 bg-card p-4 rounded-xl border border-border">
+    <div className="grid grid-cols-1 gap-3 rounded-[16px] border border-[#e4e9f2] bg-white p-[12px] shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] sm:grid-cols-2 md:grid-cols-5 dark:border-border dark:bg-card">
       {/* User Filter */}
       <div>
-        <label className="text-xs font-bold text-muted-foreground mb-1 block">Staff User</label>
+        <label className="mb-1 block text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground">
+          Staff User
+        </label>
         <NativeSelect
           size="sm"
           value={filters.userId ? String(filters.userId) : ""}
           onChange={(e) =>
-            onFilterChange({ userId: e.target.value ? Number(e.target.value) : undefined, page: 1 })
+            onFilterChange({
+              userId: e.target.value ? Number(e.target.value) : undefined,
+              page: 1,
+            })
           }
-          className="h-9 text-xs w-full"
+          className="w-full"
+          selectClassName="rounded-full border-[#cfd7e4] bg-white px-3 text-[13px] data-[size=sm]:h-[36px] data-[size=sm]:text-[13px] dark:border-border dark:bg-card"
         >
           <option value="">All Users</option>
           {usersQuery.data?.map((u) => (
@@ -60,17 +66,22 @@ export const AuditLogFiltersView: React.FC<AuditLogFiltersProps> = ({
 
       {/* Event Filter */}
       <div>
-        <label className="text-xs font-bold text-muted-foreground mb-1 block">Event Action</label>
+        <label className="mb-1 block text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground">
+          Event Action
+        </label>
         <NativeSelect
           size="sm"
           value={filters.event || ""}
           onChange={(e) =>
             onFilterChange({
-              event: (e.target.value as "created" | "updated" | "deleted" | "restored") || undefined,
+              event:
+                (e.target.value as
+                  "created" | "updated" | "deleted" | "restored") || undefined,
               page: 1,
             })
           }
-          className="h-9 text-xs w-full"
+          className="w-full"
+          selectClassName="rounded-full border-[#cfd7e4] bg-white px-3 text-[13px] data-[size=sm]:h-[36px] data-[size=sm]:text-[13px] dark:border-border dark:bg-card"
         >
           <option value="">All Events</option>
           <option value="created">Created</option>
@@ -82,23 +93,27 @@ export const AuditLogFiltersView: React.FC<AuditLogFiltersProps> = ({
 
       {/* Date From */}
       <div>
-        <label className="text-xs font-bold text-muted-foreground mb-1 block">From Date</label>
+        <label className="mb-1 block text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground">
+          From Date
+        </label>
         <DatePicker
           date={parseDate(filters.dateFrom)}
           setDate={(d) => onFilterChange({ dateFrom: formatDate(d), page: 1 })}
           placeholder="Start date"
-          className="h-9 text-xs w-full"
+          className="h-[36px] w-full rounded-full border-[#cfd7e4] bg-white text-[13px] md:text-[13px] dark:border-border dark:bg-card"
         />
       </div>
 
       {/* Date To */}
       <div>
-        <label className="text-xs font-bold text-muted-foreground mb-1 block">To Date</label>
+        <label className="mb-1 block text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground">
+          To Date
+        </label>
         <DatePicker
           date={parseDate(filters.dateTo)}
           setDate={(d) => onFilterChange({ dateTo: formatDate(d), page: 1 })}
           placeholder="End date"
-          className="h-9 text-xs w-full"
+          className="h-[36px] w-full rounded-full border-[#cfd7e4] bg-white text-[13px] md:text-[13px] dark:border-border dark:bg-card"
         />
       </div>
 
@@ -109,7 +124,7 @@ export const AuditLogFiltersView: React.FC<AuditLogFiltersProps> = ({
             variant="outline"
             size="sm"
             onClick={onClearFilters}
-            className="h-9 w-full gap-1.5 text-xs font-semibold"
+            className="h-[36px] w-full cursor-pointer gap-[6px] rounded-full border border-[#cfd7e4] bg-white px-[14px] text-[13px] font-semibold text-[#0c2a5b] hover:bg-[#f4f7fc] dark:border-border dark:bg-card dark:text-foreground"
           >
             <FilterX className="size-4 text-muted-foreground" /> Clear Filters
           </Button>
