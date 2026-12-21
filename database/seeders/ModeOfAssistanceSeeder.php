@@ -3,9 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\ModeOfAssistance;
+use Database\Seeders\Contracts\Checkable;
 use Illuminate\Database\Seeder;
 
-class ModeOfAssistanceSeeder extends Seeder
+class ModeOfAssistanceSeeder extends Seeder implements Checkable
 {
     /**
      * UIS §V modes of assistance, code => name. The codes are the values assessments
@@ -25,10 +26,16 @@ class ModeOfAssistanceSeeder extends Seeder
         $order = 0;
 
         foreach (self::MODES as $code => $name) {
-            ModeOfAssistance::firstOrCreate(
+            // withTrashed: a deleted row keeps its code (unique), so never re-create it.
+            ModeOfAssistance::withTrashed()->firstOrCreate(
                 ['code' => $code],
                 ['name' => $name, 'sort_order' => ++$order],
             );
         }
+    }
+
+    public function pending(): int
+    {
+        return count(array_diff(array_keys(self::MODES), ModeOfAssistance::withTrashed()->pluck('code')->all()));
     }
 }

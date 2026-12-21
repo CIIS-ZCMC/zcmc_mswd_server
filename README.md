@@ -34,10 +34,14 @@ Then, in `.env`:
 Seed roles, Library lists, the PSGC address catalog and the first Super Admin:
 
 ```bash
-php artisan db:seed
+php artisan mss:seed
 ```
 
-The migrations are one create-table file per table, so a pull that changes them needs a rebuild: `php artisan migrate:fresh --seed`. On every deploy, run `php artisan psgc:load` after `php artisan migrate`.
+It skips whatever the database already has, so it is safe to run again. `--dry-run` only reports what is missing, `--staff` and `--sample` add dummy data for development, and `--reseed` runs every step again (this resets the default roles' permissions to the code).
+
+The migrations are one create-table file per table, so a pull that changes them needs a rebuild: `php artisan migrate:fresh --seed`.
+
+On a deploy, run `php artisan mss:seed` after `php artisan migrate`; the Docker image does both when it starts. Set `APP_ENV=production` there, and set `SUPER_ADMIN_PASSWORD` for the first start, or no Super Admin is created.
 
 ## Running
 

@@ -85,6 +85,29 @@ it('writes the data file and loads it, retiring areas no longer listed', functio
     expect($psgc->load($this->file))->toBe(['loaded' => 11, 'retired' => 0]);
 });
 
+it('counts what a load would still add, change or retire', function () {
+    fakePsgcCloud();
+    $psgc = app(PsgcCatalogService::class);
+    $psgc->write($psgc->fetch(delayMs: 0), $this->file);
+
+    expect($psgc->pending($this->file))->toBe(11);
+
+    $psgc->load($this->file);
+
+    expect($psgc->pending($this->file))->toBe(0);
+
+    // One renamed, one missing and one the file does not list.
+    PsgcArea::query()->where('code', '0907302001')->update(['name' => 'Old Name']);
+    PsgcArea::query()->where('code', '0931700001')->delete();
+    PsgcArea::create(['code' => '0999999001', 'level' => 'barangay', 'name' => 'Gone']);
+
+    expect($psgc->pending($this->file))->toBe(3);
+
+    $psgc->load($this->file);
+
+    expect($psgc->pending($this->file))->toBe(0);
+});
+
 it('loads through the console command, and says so when the file is missing', function () {
     fakePsgcCloud();
     $psgc = app(PsgcCatalogService::class);

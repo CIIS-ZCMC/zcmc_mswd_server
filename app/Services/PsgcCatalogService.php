@@ -73,6 +73,33 @@ class PsgcCatalogService
     }
 
     /**
+     * How many areas load() would add, change or retire; 0 means the table
+     * already matches the file.
+     */
+    public function pending(?string $path = null): int
+    {
+        $listed = [];
+
+        foreach ($this->read($path ?? self::defaultPath()) as $row) {
+            $listed[$row[0]] = implode('|', $row);
+        }
+
+        $retire = 0;
+        $active = PsgcArea::query()->whereNull('retired_at')->toBase()->select(self::COLUMNS)->cursor();
+
+        foreach ($active as $area) {
+            if (! isset($listed[$area->code])) {
+                $retire++;
+            } elseif ($listed[$area->code] === implode('|', (array) $area)) {
+                unset($listed[$area->code]);
+            }
+        }
+
+        // What is left is new, changed or retired by an earlier file.
+        return count($listed) + $retire;
+    }
+
+    /**
      * Crawl PSGC Cloud: regions, then each region's provinces and cities, then
      * each city's barangays (about 1,700 calls, paced under PSGC Cloud's 120 a
      * minute, so roughly 15 minutes). PSGC Cloud gives no province

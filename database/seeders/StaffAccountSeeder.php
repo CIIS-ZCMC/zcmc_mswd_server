@@ -3,14 +3,16 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use Database\Seeders\Contracts\Checkable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 /**
  * Dummy front-line staff for development. Under AUTH_PROVIDER=local they
  * sign in at /login with their employee number and the password below.
+ * Refuses to run in production.
  */
-class StaffAccountSeeder extends Seeder
+class StaffAccountSeeder extends Seeder implements Checkable
 {
     public const PASSWORD = 'P@$$w0rd';
 
@@ -27,8 +29,20 @@ class StaffAccountSeeder extends Seeder
         [8005, 'Teresa Ramos', 'supervisor1@zcmc.test', 'Supervisor'],
     ];
 
+    public function pending(): int
+    {
+        return count(array_diff(array_column(self::ACCOUNTS, 2), User::pluck('email')->all()));
+    }
+
     public function run(): void
     {
+        // Accounts with a password published in this repository.
+        if (app()->isProduction()) {
+            $this->command?->warn('StaffAccountSeeder skipped: dummy accounts, not for production.');
+
+            return;
+        }
+
         $password = Hash::make(self::PASSWORD);
 
         foreach (self::ACCOUNTS as [$employeeId, $name, $email, $role]) {

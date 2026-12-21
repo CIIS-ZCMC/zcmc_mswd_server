@@ -15,4 +15,16 @@ return [
 
     'guarantee_approval_threshold' => (float) env('MSS_GUARANTEE_APPROVAL_THRESHOLD', 50000),
 
+    /*
+    |--------------------------------------------------------------------------
+    | First Super Admin password
+    |--------------------------------------------------------------------------
+    |
+    | Read once, when seeding creates the first Super Admin. Production creates
+    | none without it; elsewhere a development password is used.
+    |
+    */
+
+    'super_admin_password' => env('SUPER_ADMIN_PASSWORD'),
+
 ];
