@@ -3,9 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\DocumentType;
+use Database\Seeders\Contracts\Checkable;
 use Illuminate\Database\Seeder;
 
-class DocumentTypeSeeder extends Seeder
+class DocumentTypeSeeder extends Seeder implements Checkable
 {
     /** The type the finalized social case study PDFs are filed under. */
     public const SOCIAL_CASE_STUDY = 'Social Case Study Report';
@@ -27,5 +28,14 @@ class DocumentTypeSeeder extends Seeder
             // withTrashed: a type staff deleted is not re-created on the next seed.
             DocumentType::withTrashed()->firstOrCreate(['name' => $name], ['sort_order' => $index + 1]);
         }
+    }
+
+    /**
+     * Seeded once the list has anything in it: matching by name would bring back
+     * a type staff renamed.
+     */
+    public function pending(): int
+    {
+        return DocumentType::withTrashed()->exists() ? 0 : count(self::TYPES);
     }
 }

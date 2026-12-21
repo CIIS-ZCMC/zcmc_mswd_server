@@ -3,10 +3,11 @@
 namespace Database\Seeders;
 
 use App\Models\FundSource;
+use Database\Seeders\Contracts\Checkable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
 
-class FundSourceSeeder extends Seeder
+class FundSourceSeeder extends Seeder implements Checkable
 {
     /**
      * Fund sources, code => name. The first eight are the UIS §V values assessments
@@ -60,5 +61,10 @@ class FundSourceSeeder extends Seeder
             // withTrashed: a deleted row keeps its code (unique), so never re-create it.
             FundSource::withTrashed()->firstOrCreate(['code' => $code], $attributes);
         }
+    }
+
+    public function pending(): int
+    {
+        return count(array_diff(array_keys(self::SOURCES), FundSource::withTrashed()->pluck('code')->all()));
     }
 }

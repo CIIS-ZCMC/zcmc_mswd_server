@@ -3,9 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\AssistantType;
+use Database\Seeders\Contracts\Checkable;
 use Illuminate\Database\Seeder;
 
-class AssistantTypeSeeder extends Seeder
+class AssistantTypeSeeder extends Seeder implements Checkable
 {
     /** Types of Assistance, code => [name, category]. */
     public const TYPES = [
@@ -28,5 +29,10 @@ class AssistantTypeSeeder extends Seeder
                 ['name' => $name, 'category' => $category],
             );
         }
+    }
+
+    public function pending(): int
+    {
+        return count(array_diff(array_keys(self::TYPES), AssistantType::withTrashed()->pluck('code')->all()));
     }
 }

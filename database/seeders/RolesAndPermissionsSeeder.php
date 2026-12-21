@@ -3,12 +3,13 @@
 namespace Database\Seeders;
 
 use App\Models\Role;
+use Database\Seeders\Contracts\Checkable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 
-class RolesAndPermissionsSeeder extends Seeder
+class RolesAndPermissionsSeeder extends Seeder implements Checkable
 {
     /**
      * The all-powerful role. Protected from rename/deletion everywhere.
@@ -193,16 +194,80 @@ class RolesAndPermissionsSeeder extends Seeder
         ],
     ];
 
+    /**
+     * Give every default role exactly the permissions listed here, undoing any
+     * edit made in /admin.
+     */
     public function run(): void
+    {
+        $this->apply(reset: true);
+    }
+
+    /**
+     * Add the permissions and roles that do not exist yet. A role that does exist
+     * only gains the permissions that are new; its other grants are left alone.
+     */
+    public function fillMissing(): void
+    {
+        $this->apply(reset: false);
+    }
+
+    public function pending(): int
+    {
+        $roles = Role::query()
+            ->where('guard_name', self::GUARD)
+            ->whereIn('code', self::ROLE_CODES)
+            ->count();
+
+        return count($this->missingPermissions()) + count(self::ROLES) - $roles;
+    }
+
+    /**
+     * Default roles whose grants differ from this file in a way fillMissing()
+     * leaves alone.
+     *
+     * @return array<string, array{extra: list<string>, lacking: list<string>}> keyed by role name
+     */
+    public function drift(): array
+    {
+        // A permission not created yet is pending, not a difference.
+        $notCreated = $this->missingPermissions();
+        $drift = [];
+
+        foreach (self::ROLES as $roleName => $permissions) {
+            $role = Role::query()
+                ->where('guard_name', self::GUARD)
+                ->where('code', self::ROLE_CODES[$roleName])
+                ->first();
+
+            if ($role === null) {
+                continue;
+            }
+
+            $held = $role->permissions()->pluck('name')->all();
+            $listed = array_diff($this->grantFor($permissions), $notCreated);
+
+            $extra = array_values(array_diff($held, $listed));
+            $lacking = array_values(array_diff($listed, $held));
+
+            if ($extra !== [] || $lacking !== []) {
+                $drift[$role->name] = ['extra' => $extra, 'lacking' => $lacking];
+            }
+        }
+
+        return $drift;
+    }
+
+    private function apply(bool $reset): void
     {
         // Reset the cached roles and permissions before (re)seeding.
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $guard = self::GUARD;
+        DB::transaction(function () use ($reset) {
+            $new = $this->missingPermissions();
 
-        DB::transaction(function () use ($guard) {
             foreach (self::PERMISSIONS as $permission) {
-                Permission::findOrCreate($permission, $guard);
+                Permission::findOrCreate($permission, self::GUARD);
             }
 
             // Flush the registrar cache after creating permissions so the role
@@ -212,23 +277,49 @@ class RolesAndPermissionsSeeder extends Seeder
             app(PermissionRegistrar::class)->forgetCachedPermissions();
 
             foreach (self::ROLES as $roleName => $permissions) {
+                $code = self::ROLE_CODES[$roleName];
+
+                // By code first: a role renamed in the app is still this role.
+                $role = Role::query()->where('guard_name', self::GUARD)->where('code', $code)->first()
+                    ?? Role::query()->where('guard_name', self::GUARD)->where('name', $roleName)->first();
+
+                $created = $role === null;
+
                 // The code is passed explicitly: with model events suppressed the Role
                 // model's creating hook, which fills a missing code, does not run.
-                $role = Role::firstOrCreate(
-                    ['name' => $roleName, 'guard_name' => $guard],
-                    ['code' => self::ROLE_CODES[$roleName]],
-                );
+                $role ??= Role::query()->create(['name' => $roleName, 'guard_name' => self::GUARD, 'code' => $code]);
 
-                if ($role->code !== self::ROLE_CODES[$roleName]) {
-                    $role->forceFill(['code' => self::ROLE_CODES[$roleName]])->save();
+                if ($role->code !== $code) {
+                    $role->forceFill(['code' => $code])->save();
                 }
 
-                $grant = $permissions === ['*'] ? self::PERMISSIONS : $permissions;
+                $grant = $this->grantFor($permissions);
 
-                $role->syncPermissions($grant);
+                if ($reset || $created) {
+                    $role->syncPermissions($grant);
+                } elseif ($added = array_values(array_intersect($grant, $new))) {
+                    $role->givePermissionTo($added);
+                }
             }
         });
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+
+    /** @return list<string> */
+    private function missingPermissions(): array
+    {
+        $existing = Permission::query()->where('guard_name', self::GUARD)->pluck('name')->all();
+
+        return array_values(array_diff(self::PERMISSIONS, $existing));
+    }
+
+    /**
+     * @param  list<string>  $permissions  a ROLES entry
+     * @return list<string>
+     */
+    private function grantFor(array $permissions): array
+    {
+        return $permissions === ['*'] ? self::PERMISSIONS : $permissions;
     }
 }

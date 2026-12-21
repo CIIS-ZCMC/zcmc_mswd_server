@@ -8,6 +8,7 @@ use App\Models\PatientFamilyMember;
 use App\Models\PatientWatcher;
 use App\Models\Sector;
 use App\Models\User;
+use Database\Seeders\Contracts\Checkable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Events\NullDispatcher;
@@ -29,8 +30,16 @@ use Illuminate\Support\Facades\Auth;
  * nothing. Patient 5 has no family and no watchers, so the empty states get
  * exercised too.
  */
-class SamplePatientSeeder extends Seeder
+class SamplePatientSeeder extends Seeder implements Checkable
 {
+    public function pending(): int
+    {
+        return count(array_diff(
+            array_column($this->patients(), 'mswd_id'),
+            Patient::withTrashed()->pluck('mswd_id')->all(),
+        ));
+    }
+
     /**
      * Deliberately NOT using WithoutModelEvents: the Auditable trait firing on
      * these inserts is the point. It is what gives the History tab and the
@@ -72,9 +81,8 @@ class SamplePatientSeeder extends Seeder
 
         try {
             // The staff below are assigned real roles, which must exist first.
-            // RolesAndPermissionsSeeder is idempotent (findOrCreate throughout),
-            // so calling it here is safe whether or not it has already run.
-            $this->call(RolesAndPermissionsSeeder::class);
+            // fillMissing() adds only what is not there, so role edits survive.
+            app(RolesAndPermissionsSeeder::class)->fillMissing();
 
             $sectors = $this->seedSectors();
             $staff = $this->seedStaff();
@@ -341,7 +349,7 @@ class SamplePatientSeeder extends Seeder
         // than to nobody, so the audit log's "user" column is meaningful.
         Auth::setUser($handler);
 
-        $patient = Patient::firstOrCreate(
+        $patient = Patient::withTrashed()->firstOrCreate(
             ['mswd_id' => $definition['mswd_id']],
             $definition['patient'] + [
                 'sector_id' => $sectors[$definition['sector']]->id,
