@@ -7,7 +7,7 @@
     <meta charset="utf-8">
 @include('pdf.partials._styles')
     <style>
-        /* Seven columns on A4 portrait: fixed layout keeps a long address or remark
+        /* Eight columns on A4 portrait: fixed layout keeps a long address or remark
            from blowing the table out. */
         table.grid.dar { table-layout: fixed; }
         table.grid.dar th, table.grid.dar td { padding: 3px 4px; font-size: 9px; word-wrap: break-word; }
@@ -47,11 +47,12 @@
         <tr>
             <th style="width:4%">#</th>
             <th style="width:9%">Time</th>
-            <th style="width:25%">Patient</th>
-            <th style="width:12%">Hospital No.</th>
+            <th style="width:23%">Patient</th>
+            <th style="width:11%">Hospital No.</th>
             <th style="width:9%">Age / Sex</th>
-            <th style="width:15%">Activity</th>
-            <th style="width:26%">Remarks</th>
+            <th style="width:14%">Activity</th>
+            <th style="width:11%">Amount</th>
+            <th style="width:19%">Remarks</th>
         </tr>
         </thead>
         <tbody>
@@ -68,10 +69,20 @@
                 <td>{{ $val($line['patient']['hospital_id']) }}</td>
                 <td>{{ $val($line['patient']['age']) }} / {{ $val($line['patient']['sex'] ? ucfirst($line['patient']['sex']) : null) }}</td>
                 <td>{{ $line['activity'] }}</td>
+                <td class="right">{{ $line['amount'] === null ? '—' : number_format((float) $line['amount'], 2) }}</td>
                 <td>{{ $val($line['remarks']) }}</td>
             </tr>
         @endforeach
         </tbody>
+        @if($summary['total_amount'] > 0)
+            <tfoot>
+            <tr>
+                <td colspan="6" class="right value">Total amount</td>
+                <td class="right value">{{ number_format($summary['total_amount'], 2) }}</td>
+                <td></td>
+            </tr>
+            </tfoot>
+        @endif
     </table>
 @endif
 

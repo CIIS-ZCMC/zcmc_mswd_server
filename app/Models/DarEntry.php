@@ -38,6 +38,7 @@ class DarEntry extends Model
         'entry_date',
         'served_time',
         'activity',
+        'amount',
         'remarks',
     ];
 
@@ -45,6 +46,7 @@ class DarEntry extends Model
     {
         return [
             'entry_date' => 'date',
+            'amount' => 'decimal:2',
         ];
     }
 

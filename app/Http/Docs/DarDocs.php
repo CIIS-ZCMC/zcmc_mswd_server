@@ -18,6 +18,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'served_time', type: 'string', nullable: true, example: '09:30'),
         new OA\Property(property: 'activity', type: 'string', enum: ['interview', 'assessment', 'counseling', 'guarantee_assistance', 'referral', 'follow_up', 'home_ward_visit', 'documentation', 'other']),
         new OA\Property(property: 'activity_label', type: 'string'),
+        new OA\Property(property: 'amount', type: 'number', format: 'float', nullable: true, description: 'Pesos given or facilitated on this line.', example: 15000),
         new OA\Property(property: 'remarks', type: 'string', nullable: true),
         new OA\Property(property: 'patient', type: 'object', nullable: true, properties: [
             new OA\Property(property: 'id', type: 'integer'),
@@ -41,6 +42,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'entry_date', type: 'string', format: 'date'),
         new OA\Property(property: 'served_time', type: 'string', nullable: true, example: '09:30'),
         new OA\Property(property: 'activity', type: 'string'),
+        new OA\Property(property: 'amount', type: 'number', format: 'float', minimum: 0, nullable: true, description: 'Pesos, up to two decimals.'),
         new OA\Property(property: 'remarks', type: 'string', maxLength: 500, nullable: true),
     ],
 )]
@@ -61,6 +63,7 @@ final class DarDocs
                 new OA\Property(property: 'summary', type: 'object', properties: [
                     new OA\Property(property: 'patients_served', type: 'integer'),
                     new OA\Property(property: 'entries', type: 'integer'),
+                    new OA\Property(property: 'total_amount', type: 'number', format: 'float', description: 'Sum of the day\'s line amounts.'),
                     new OA\Property(property: 'by_activity', type: 'object', additionalProperties: new OA\AdditionalProperties(type: 'integer')),
                 ]),
                 new OA\Property(property: 'activities', type: 'object', description: 'key => label', additionalProperties: new OA\AdditionalProperties(type: 'string')),

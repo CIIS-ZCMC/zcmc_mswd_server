@@ -21,6 +21,9 @@ return new class extends Migration
             $table->date('entry_date');
             $table->time('served_time')->nullable();
             $table->string('activity', 40); // DarEntry::ACTIVITIES key
+            // Pesos given or facilitated on this line (guarantee, assistance), typed by the
+            // worker. Optional: most activities carry no amount.
+            $table->decimal('amount', 12, 2)->nullable();
             $table->text('remarks')->nullable();
             $table->timestamps();
             $table->softDeletes();

@@ -26,6 +26,7 @@ class DarEntryResource extends JsonResource
             'served_time' => $this->served_time === null ? null : substr($this->served_time, 0, 5),
             'activity' => $this->activity,
             'activity_label' => $this->activityLabel(),
+            'amount' => $this->amount === null ? null : (float) $this->amount,
             'remarks' => $this->remarks,
             'patient' => $this->whenLoaded('patient', fn () => $this->patient === null
                 ? null
