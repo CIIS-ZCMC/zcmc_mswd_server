@@ -17,6 +17,8 @@ export interface DarEntry {
   served_time: string | null
   activity: string
   activity_label: string
+  /** Pesos given or facilitated on this line. */
+  amount: number | null
   remarks: string | null
   patient: DarPatient | null
   created_at?: string
@@ -27,6 +29,8 @@ export interface DarEntry {
 export interface DarSummary {
   patients_served: number
   entries: number
+  /** Sum of the day's line amounts. */
+  total_amount: number
   by_activity: Record<string, number>
 }
 
@@ -45,6 +49,7 @@ export interface StoreDarEntryPayload {
   entry_date: string
   served_time?: string | null
   activity: string
+  amount?: number | null
   remarks?: string | null
 }
 
@@ -54,5 +59,6 @@ export interface UpdateDarEntryPayload {
   entry_date?: string
   served_time?: string | null
   activity?: string
+  amount?: number | null
   remarks?: string | null
 }

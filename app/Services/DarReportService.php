@@ -30,11 +30,11 @@ class DarReportService
     }
 
     /**
-     * The day's totals: distinct patients served, lines, and lines per activity (in
-     * the ACTIVITIES order, only those used).
+     * The day's totals: distinct patients served, lines, the pesos recorded on them,
+     * and lines per activity (in the ACTIVITIES order, only those used).
      *
      * @param  Collection<int, DarEntry>  $entries
-     * @return array{patients_served: int, entries: int, by_activity: array<string, int>}
+     * @return array{patients_served: int, entries: int, total_amount: float, by_activity: array<string, int>}
      */
     public function summary(Collection $entries): array
     {
@@ -43,6 +43,8 @@ class DarReportService
         return [
             'patients_served' => $entries->pluck('patient_id')->unique()->count(),
             'entries' => $entries->count(),
+            // Summed in centavos so decimal strings add up exactly.
+            'total_amount' => $entries->sum(fn (DarEntry $entry) => (int) round((float) $entry->amount * 100)) / 100,
             'by_activity' => collect(DarEntry::ACTIVITIES)
                 ->filter(fn ($label, $key) => $counts->has($key))
                 ->mapWithKeys(fn ($label, $key) => [$label => $counts[$key]])
@@ -95,12 +97,12 @@ class DarReportService
     public function toRows(User $user, Carbon $date): array
     {
         return [
-            'headers' => ['#', 'Date', 'Time', 'Patient', 'Hospital No.', 'MSWD ID', 'Age', 'Sex', 'Address', 'Activity', 'Remarks'],
+            'headers' => ['#', 'Date', 'Time', 'Patient', 'Hospital No.', 'MSWD ID', 'Age', 'Sex', 'Address', 'Activity', 'Amount', 'Remarks'],
             'rows' => collect($this->lines($this->entriesFor($user, $date), $date))
                 ->map(fn (array $line) => [
                     $line['no'], $date->toDateString(), $line['time'], $line['patient']['name'],
                     $line['patient']['hospital_id'], $line['patient']['mswd_id'], $line['patient']['age'],
-                    $line['patient']['sex'], $line['patient']['address'], $line['activity'], $line['remarks'],
+                    $line['patient']['sex'], $line['patient']['address'], $line['activity'], $line['amount'], $line['remarks'],
                 ])->all(),
         ];
     }
@@ -116,7 +118,7 @@ class DarReportService
      * The numbered, formatted lines the PDF and CSV print.
      *
      * @param  Collection<int, DarEntry>  $entries
-     * @return list<array{no: int, time: string|null, patient: array<string, mixed>, activity: string, remarks: string|null}>
+     * @return list<array{no: int, time: string|null, patient: array<string, mixed>, activity: string, amount: string|null, remarks: string|null}>
      */
     private function lines(Collection $entries, Carbon $date): array
     {
@@ -127,6 +129,7 @@ class DarReportService
                 ? ['name' => '—', 'hospital_id' => null, 'mswd_id' => null, 'age' => null, 'sex' => null, 'address' => null]
                 : $this->patient($entry->patient, $date),
             'activity' => $entry->activityLabel(),
+            'amount' => $entry->amount,
             'remarks' => $entry->remarks,
         ])->all();
     }

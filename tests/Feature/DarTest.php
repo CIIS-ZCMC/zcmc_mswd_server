@@ -68,6 +68,28 @@ it('adds a line to the caller\'s own DAR', function () {
     expect(DarEntry::sole()->user_id)->toBe($this->worker->id);
 });
 
+it('records an optional peso amount on a line, and clears it', function () {
+    Sanctum::actingAs($this->worker);
+
+    $id = $this->postJson('/api/dar-entries', [
+        'patient_id' => $this->patient->id, 'entry_date' => today()->toDateString(),
+        'activity' => 'guarantee_assistance', 'amount' => 15000.5,
+    ])
+        ->assertCreated()
+        ->assertJsonPath('data.amount', 15000.5)
+        ->json('data.id');
+
+    expect(DarEntry::sole()->amount)->toBe('15000.50');
+
+    $this->patchJson("/api/dar-entries/{$id}", ['amount' => null])
+        ->assertOk()
+        ->assertJsonPath('data.amount', null);
+
+    $this->postJson('/api/dar-entries', [
+        'patient_id' => $this->patient->id, 'entry_date' => today()->toDateString(), 'activity' => 'interview',
+    ])->assertCreated()->assertJsonPath('data.amount', null);
+});
+
 // ── Lines filed from a queue visit ───────────────────────────────────────────
 
 function darVisit(Patient $patient, User $completedBy, array $attributes = []): ServiceVisit
@@ -165,11 +187,11 @@ it('ignores a user_id in the body', function () {
 
 it('lists one day of the caller\'s lines, in the order served, with totals', function () {
     $juan = darPatient('Juan', 'Santos');
-    darEntry($this->worker, $this->patient, ['served_time' => '14:00', 'activity' => 'follow_up']);
-    darEntry($this->worker, $juan, ['served_time' => '08:15']);
+    darEntry($this->worker, $this->patient, ['served_time' => '14:00', 'activity' => 'follow_up', 'amount' => '0.10']);
+    darEntry($this->worker, $juan, ['served_time' => '08:15', 'amount' => '15000.20']);
     darEntry($this->worker, $this->patient, ['activity' => 'documentation']); // untimed: last
-    darEntry($this->worker, $juan, ['entry_date' => today()->subDay()->toDateString()]); // another day
-    darEntry($this->other, $juan); // another worker
+    darEntry($this->worker, $juan, ['entry_date' => today()->subDay()->toDateString(), 'amount' => '999']); // another day
+    darEntry($this->other, $juan, ['amount' => '999']); // another worker
 
     Sanctum::actingAs($this->worker);
 
@@ -178,6 +200,7 @@ it('lists one day of the caller\'s lines, in the order served, with totals', fun
         ->assertJsonCount(3, 'data')
         ->assertJsonPath('summary.patients_served', 2)
         ->assertJsonPath('summary.entries', 3)
+        ->assertJsonPath('summary.total_amount', 15000.3)
         ->assertJsonPath('activities.home_ward_visit', 'Home/Ward Visit');
 
     expect(collect($response->json('data'))->pluck('activity')->all())
@@ -245,6 +268,9 @@ it('rejects an invalid line', function (Closure $body, string $field) {
     'a deleted patient' => [fn () => ['patient_id' => tap(darPatient('Old', 'Record'))->delete()->id], 'patient_id'],
     'a malformed time' => [fn () => ['served_time' => '9.30am'], 'served_time'],
     'over-long remarks' => [fn () => ['remarks' => str_repeat('x', 501)], 'remarks'],
+    'a negative amount' => [fn () => ['amount' => -1], 'amount'],
+    'an amount with centavo fractions' => [fn () => ['amount' => 10.555], 'amount'],
+    'a non-numeric amount' => [fn () => ['amount' => 'ten'], 'amount'],
 ]);
 
 // ── Permissions ──────────────────────────────────────────────────────────────
@@ -285,7 +311,8 @@ it('streams the day as a PDF, or downloads it', function () {
 
 it('prints the lines, the activity totals and the Prepared-by block', function () {
     darEntry($this->worker, $this->patient, ['served_time' => '09:30', 'remarks' => 'Referred to billing']);
-    darEntry($this->worker, $this->patient, ['activity' => 'guarantee_assistance']);
+    darEntry($this->worker, $this->patient, ['activity' => 'guarantee_assistance', 'amount' => '15000']);
+    darEntry($this->worker, $this->patient, ['activity' => 'guarantee_assistance', 'amount' => '2500.50']);
     darEntry($this->other, darPatient('Pedro', 'Hidden'));
 
     $html = app(DarReportService::class)->renderPdf($this->worker, today())->getDomPDF()->outputHtml();
@@ -297,6 +324,9 @@ it('prints the lines, the activity totals and the Prepared-by block', function (
         ->toContain('9:30 AM')
         ->toContain('Referred to billing')
         ->toContain('Guarantee / Assistance')
+        ->toContain('15,000.00')
+        ->toContain('Total amount')
+        ->toContain('17,500.50')
         ->toContain('Prepared by:')
         ->toContain('Mitchelle O. Sanico, RSW')
         ->toContain('Social Welfare Officer II')
@@ -312,7 +342,7 @@ it('prints an empty day', function () {
 
 it('exports the day as a CSV', function () {
     darEntry($this->worker, $this->patient, ['served_time' => '09:30']);
-    darEntry($this->worker, $this->patient, ['activity' => 'referral']);
+    darEntry($this->worker, $this->patient, ['activity' => 'referral', 'amount' => '5000']);
     darEntry($this->other, $this->patient);
     Sanctum::actingAs($this->worker);
 
@@ -322,7 +352,8 @@ it('exports the day as a CSV', function () {
     expect($lines)->toHaveCount(3)
         ->and($lines[0])->toStartWith('#,Date,Time,Patient')
         ->and($lines[1])->toContain('"Dela Cruz, Maria"')->toContain('Interview')
-        ->and($lines[2])->toContain('Referral');
+        ->and($lines[0])->toContain('Activity,Amount,Remarks')
+        ->and($lines[2])->toContain('Referral,5000.00');
 });
 
 it('rejects an unknown export format', function () {

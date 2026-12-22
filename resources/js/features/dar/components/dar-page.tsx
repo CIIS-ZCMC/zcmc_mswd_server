@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react"
 import {
+  Banknote,
   Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
@@ -57,6 +58,18 @@ function formatDisplayTime(time: string | null): string {
   const ampm = hours >= 12 ? "PM" : "AM"
   const formattedHours = hours % 12 || 12
   return `${formattedHours}:${minutes} ${ampm}`
+}
+
+const pesoFormatter = new Intl.NumberFormat("en-PH", {
+  style: "currency",
+  currency: "PHP",
+  minimumFractionDigits: 2,
+})
+
+function formatPeso(amount: number | null | undefined): string {
+  return amount === null || amount === undefined
+    ? "—"
+    : pesoFormatter.format(amount)
 }
 
 /**
@@ -331,7 +344,7 @@ export const DarPage: React.FC<DarPageProps> = ({ initialDate }) => {
       </div>
 
       {/* Summary KPI Cards & Activity Chips */}
-      <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-3 lg:grid-cols-5">
         <Card className="rounded-[16px] border border-[#e4e9f2] bg-white py-0 shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
           <CardContent className="flex items-center gap-3 p-4">
             <div className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[#edf3fe] text-[#1f5fd6] dark:bg-primary/10 dark:text-primary">
@@ -372,7 +385,27 @@ export const DarPage: React.FC<DarPageProps> = ({ initialDate }) => {
           </CardContent>
         </Card>
 
-        <Card className="rounded-[16px] border border-[#e4e9f2] bg-white py-0 shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 sm:col-span-2 dark:border-border dark:bg-card">
+        <Card className="rounded-[16px] border border-[#e4e9f2] bg-white py-0 shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 dark:border-border dark:bg-card">
+          <CardContent className="flex items-center gap-3 p-4">
+            <div className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[#fdf3e3] text-[#9a5b00] dark:bg-amber-950/60 dark:text-amber-300">
+              <Banknote className="size-5" />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <div className="text-[13px] font-semibold text-[#5b6678] dark:text-muted-foreground">
+                Total Amount
+              </div>
+              <div className="truncate text-[24px] font-bold text-[#0c2a5b] dark:text-foreground">
+                {isLoading ? (
+                  <Skeleton className="h-7 w-20" />
+                ) : (
+                  formatPeso(summary?.total_amount ?? 0)
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-[16px] border border-[#e4e9f2] bg-white py-0 shadow-[0px_1px_1px_rgba(12,42,91,0.04),0px_2px_3px_rgba(12,42,91,0.05)] ring-0 sm:col-span-3 lg:col-span-2 dark:border-border dark:bg-card">
           <CardContent className="space-y-2 p-4">
             <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#5b6678] dark:text-muted-foreground">
               <FileText className="size-4 text-[#1f5fd6] dark:text-primary" />{" "}
@@ -449,6 +482,9 @@ export const DarPage: React.FC<DarPageProps> = ({ initialDate }) => {
                 <TableHead className="w-44 text-[12px] font-semibold text-[#5b6678] dark:text-muted-foreground">
                   Activity / Service
                 </TableHead>
+                <TableHead className="w-32 text-right text-[12px] font-semibold text-[#5b6678] dark:text-muted-foreground">
+                  Amount
+                </TableHead>
                 <TableHead className="min-w-56 text-[12px] font-semibold text-[#5b6678] dark:text-muted-foreground">
                   Remarks
                 </TableHead>
@@ -480,6 +516,9 @@ export const DarPage: React.FC<DarPageProps> = ({ initialDate }) => {
                       <Skeleton className="h-4 w-28" />
                     </TableCell>
                     <TableCell>
+                      <Skeleton className="ml-auto h-4 w-20" />
+                    </TableCell>
+                    <TableCell>
                       <Skeleton className="h-4 w-44" />
                     </TableCell>
                     <TableCell>
@@ -490,7 +529,7 @@ export const DarPage: React.FC<DarPageProps> = ({ initialDate }) => {
               ) : filteredEntries.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={8}
+                    colSpan={9}
                     className="py-12 text-center text-muted-foreground"
                   >
                     <div className="flex flex-col items-center justify-center space-y-2">
@@ -568,6 +607,9 @@ export const DarPage: React.FC<DarPageProps> = ({ initialDate }) => {
                         >
                           {item.activity_label || item.activity}
                         </Badge>
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-[13px] font-semibold text-[#1b2433] tabular-nums dark:text-foreground">
+                        {formatPeso(item.amount)}
                       </TableCell>
                       <TableCell className="max-w-md text-[13px] text-[#5b6678] dark:text-muted-foreground">
                         {item.remarks ? (

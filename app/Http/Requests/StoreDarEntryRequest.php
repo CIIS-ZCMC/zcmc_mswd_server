@@ -32,6 +32,7 @@ class StoreDarEntryRequest extends FormRequest
             'entry_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'served_time' => ['nullable', 'date_format:H:i'],
             'activity' => ['required', 'string', Rule::in(array_keys(DarEntry::ACTIVITIES))],
+            'amount' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99', 'decimal:0,2'],
             'remarks' => ['nullable', 'string', 'max:500'],
         ];
     }

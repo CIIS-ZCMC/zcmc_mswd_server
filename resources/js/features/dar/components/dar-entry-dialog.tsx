@@ -87,6 +87,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
   const [debouncedSearch, setDebouncedSearch] = useState("")
   const [activity, setActivity] = useState("interview")
   const [servedTime, setServedTime] = useState("")
+  const [amount, setAmount] = useState("")
   const [remarks, setRemarks] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [, startTransition] = useTransition()
@@ -114,6 +115,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
       setDebouncedSearch("")
       setActivity("interview")
       setServedTime("")
+      setAmount("")
       setRemarks("")
       setError(null)
       return
@@ -123,6 +125,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
       setSelectedPatient(entry.patient)
       setActivity(entry.activity || "interview")
       setServedTime(entry.served_time ?? "")
+      setAmount(entry.amount === null ? "" : String(entry.amount))
       setRemarks(entry.remarks ?? "")
       setError(null)
     } else {
@@ -131,6 +134,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
       setDebouncedSearch("")
       setActivity("interview")
       setServedTime(prefill?.servedTime ?? "")
+      setAmount("")
       setRemarks(prefill?.remarks ?? "")
       setError(null)
     }
@@ -150,6 +154,13 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
       return
     }
 
+    const trimmedAmount = amount.trim()
+    const amountValue = trimmedAmount === "" ? null : Number(trimmedAmount)
+    if (amountValue !== null && !/^\d+(\.\d{1,2})?$/.test(trimmedAmount)) {
+      setError("Amount must be a peso value with up to two decimals.")
+      return
+    }
+
     try {
       if (isEditing && entry) {
         await updateMutation.mutateAsync({
@@ -159,6 +170,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
             entry_date: currentDate,
             served_time: servedTime || null,
             activity,
+            amount: amountValue,
             remarks: remarks.trim() || null,
           },
         })
@@ -169,6 +181,7 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
           entry_date: currentDate,
           served_time: servedTime || null,
           activity,
+          amount: amountValue,
           remarks: remarks.trim() || null,
         })
       }
@@ -435,6 +448,31 @@ export const DarEntryDialog: React.FC<DarEntryDialogProps> = ({
                 />
               </div>
             </div>
+          </div>
+
+          {/* Amount */}
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="dar-amount"
+              className="text-[13px] font-semibold text-[#0c2a5b] dark:text-foreground"
+            >
+              Amount (₱, Optional)
+            </Label>
+            <Input
+              id="dar-amount"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.01"
+              placeholder="e.g. 15000.00"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="h-[36px] rounded-full border-[#cfd7e4] bg-white px-3.5 text-[13px] md:text-[13px] dark:border-border dark:bg-card"
+            />
+            <p className="px-1 text-[11px] text-muted-foreground">
+              Pesos given or facilitated for this patient, such as a guarantee
+              or assistance.
+            </p>
           </div>
 
           {/* Remarks */}
